@@ -1,3 +1,4 @@
+import { metaDisconnectMessage } from '../collaboration-score/meta-connect-messages';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { ChangeDetectorRef, Component, EventEmitter, Inject, Input, NgZone, OnInit, Output, PLATFORM_ID, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -89,11 +90,11 @@ export class SocialPlatformFieldComponent implements OnInit {
   // the Connect option (never the manual handle/tier fields, which are just
   // profile data unrelated to the collector) for at most one round-trip.
   platformCollectorEnabled = true;
-  // Optimistic default — flips to false once platform-flags confirms Meta
-  // OAuth env vars aren't set (or the app hasn't passed Meta App Review), so
+  // Optimistic default — flips to false once platform-flags confirms this
+  // platform's keys aren't set, so
   // the Connect button shows "Coming Soon" instead of redirecting into a
   // flow that would fail.
-  metaConfigured = true;
+  connectAvailable = true;
 
   constructor(
     @Inject(PLATFORM_ID) private readonly platformId: object,
@@ -134,7 +135,7 @@ export class SocialPlatformFieldComponent implements OnInit {
       next: (res) =>
         this.ngZone.run(() => {
           this.platformCollectorEnabled = res.platformsEnabled[this.platformKey];
-          this.metaConfigured = res.metaConfigured;
+          this.connectAvailable = res.connectAvailable[this.platformKey];
           this.cdr.detectChanges();
         }),
       error: () => {},
@@ -165,10 +166,10 @@ export class SocialPlatformFieldComponent implements OnInit {
     if (!confirm(`Disconnect ${name}? Your saved username, tier, and rates stay as-is.`)) return;
     this.disconnecting = true;
     this.api.disconnectPlatform(this.platformKey).subscribe({
-      next: () => {
+      next: (res) => {
         this.connection = null;
         this.disconnecting = false;
-        this.toast.success(`${name} disconnected.`);
+        this.toast.success(metaDisconnectMessage(name, res?.metaAccessRemoved));
         this.connectionChanged.emit();
       },
       error: () => {

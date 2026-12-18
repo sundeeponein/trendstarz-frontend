@@ -232,7 +232,7 @@ export class TrendstarzScoreComponent implements OnInit, AfterViewInit, OnDestro
     {
       key: 'instagram', platform: 'Instagram', icon: 'bi-instagram', preview: 'After sign-up',
       signals: 'Followers, likes & comments on recent posts, posting rhythm',
-      connection: 'Required for a verified score', connectionTone: 'required', needsMeta: true,
+      connection: 'Required (Business or Creator account)', connectionTone: 'required', needsMeta: true,
     },
     {
       key: 'youtube', platform: 'YouTube', icon: 'bi-youtube', preview: 'Free — public channel URL',
@@ -260,7 +260,7 @@ export class TrendstarzScoreComponent implements OnInit, AfterViewInit, OnDestro
   /** Live platform switches from Collaboration Score Settings. Rows default to shown, but
    *  Meta platforms default to not-live so a failed request never over-claims "Live". */
   private platformsEnabled: Record<PlatformKey, boolean> = { instagram: true, youtube: true, facebook: true, linkedin: true, twitter: true };
-  private metaConfigured = false;
+  private connectAvailable = { instagram: false, facebook: false };
 
   /** Live count for the closing banner ("150+"); empty below 50 so a small number is never shown. */
   verifiedCreatorsLabel = '';
@@ -275,7 +275,7 @@ export class TrendstarzScoreComponent implements OnInit, AfterViewInit, OnDestro
 
   platformStatus(row: PlatformSupportRow): { label: string; live: boolean } {
     if (row.selfReportedOnly) return { label: 'Coming soon', live: false };
-    if (row.needsMeta && !this.metaConfigured) return { label: 'Connect coming soon', live: false };
+    if (row.needsMeta && !this.connectAvailable[row.key === 'facebook' ? 'facebook' : 'instagram']) return { label: 'Connect coming soon', live: false };
     return { label: 'Live', live: true };
   }
 
@@ -337,7 +337,7 @@ export class TrendstarzScoreComponent implements OnInit, AfterViewInit, OnDestro
         next: (flags) => {
           this.scoreUi.setWeights(flags?.scoreWeights);
           if (flags?.platformsEnabled) this.platformsEnabled = { ...this.platformsEnabled, ...flags.platformsEnabled };
-          this.metaConfigured = flags?.metaConfigured === true;
+          if (flags?.connectAvailable) this.connectAvailable = flags.connectAvailable;
           this.scoreUi.setThresholds(flags?.scoreThresholds);
         },
         error: () => {}, // keep the defaults

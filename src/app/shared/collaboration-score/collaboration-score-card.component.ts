@@ -12,6 +12,7 @@ import { CollaborationScoreUiUtilsService, ScoreConfidence, SubScoreRow } from '
 import { ToastService } from '../toast/toast.service';
 import { AnalyticsService } from '../../core/analytics.service';
 import { ScoreRingComponent } from './score-ring.component';
+import { metaConnectErrorMessage, metaDisconnectMessage } from './meta-connect-messages';
 
 @Component({
   selector: 'app-collaboration-score-card',
@@ -49,7 +50,7 @@ export class CollaborationScoreCardComponent implements OnInit, OnChanges {
   // OAuth env vars aren't set (or the app hasn't passed Meta App Review), so
   // Connect buttons show "Coming Soon" instead of redirecting into a flow
   // that would fail. Existing connections still show their Disconnect button.
-  metaConfigured = true;
+  connectAvailable = { instagram: true, facebook: true };
   // True the moment a parent binds [initialConnections] at all — even while
   // its own fetch is still resolving to null — so ngOnInit never starts a
   // redundant self-fetch racing against the parent's.
@@ -73,7 +74,7 @@ export class CollaborationScoreCardComponent implements OnInit, OnChanges {
     }
     this.api.getPlatformFlags().subscribe({
       next: (res) => this.ngZone.run(() => {
-        this.metaConfigured = res.metaConfigured;
+        this.connectAvailable = res.connectAvailable;
         this.cdr.detectChanges();
       }),
       error: () => {},
@@ -85,7 +86,7 @@ export class CollaborationScoreCardComponent implements OnInit, OnChanges {
       this.toast.success(`${connectedPlatform === 'instagram' ? 'Instagram' : 'Facebook'} connected.`);
       this.clearConnectQueryParams();
     } else if (connectError) {
-      this.toast.error('Could not connect that account. Please try again.');
+      this.toast.error(metaConnectErrorMessage(connectError));
       this.clearConnectQueryParams();
     }
   }
@@ -136,6 +137,10 @@ export class CollaborationScoreCardComponent implements OnInit, OnChanges {
     });
   }
 
+  canConnect(platform: string): boolean {
+    return platform.toLowerCase() === 'facebook' ? this.connectAvailable.facebook : this.connectAvailable.instagram;
+  }
+
   isConnected(platform: string): boolean {
     const key = platform.toLowerCase();
     return key === 'instagram' ? !!this.connections.instagram : key === 'facebook' ? !!this.connections.facebook : false;
@@ -149,11 +154,11 @@ export class CollaborationScoreCardComponent implements OnInit, OnChanges {
     }
     this.disconnectingPlatform = platform;
     this.api.disconnectPlatform(platform).subscribe({
-      next: () => {
+      next: (res) => {
         this.ngZone.run(() => {
           this.connections = { ...this.connections, [platform]: null };
           this.disconnectingPlatform = null;
-          this.toast.success(`${label} disconnected.`);
+          this.toast.success(metaDisconnectMessage(label, res?.metaAccessRemoved));
           this.cdr.detectChanges();
         });
       },

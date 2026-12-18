@@ -16,7 +16,7 @@ describe('ScorePreviewComponent — role-choice CTA', () => {
     ]);
     apiSpy.previewFromYoutubeUrl.and.returnValue(of({} as any));
     apiSpy.getPlatformFlags.and.returnValue(
-      of({ platformsEnabled: { instagram: true, facebook: true, youtube: true, linkedin: true }, metaConfigured: false }),
+      of({ platformsEnabled: { instagram: true, facebook: true, youtube: true, linkedin: true }, connectAvailable: { instagram: false, facebook: false } }),
     );
 
     await TestBed.configureTestingModule({
@@ -97,7 +97,7 @@ describe('ScorePreviewComponent — role-choice CTA', () => {
   describe('admin platform toggles', () => {
     it('hides a tab an admin has disabled in Collaboration Score Settings', () => {
       apiSpy.getPlatformFlags.and.returnValue(
-        of({ platformsEnabled: { instagram: false, facebook: true, youtube: true, linkedin: true }, metaConfigured: false }),
+        of({ platformsEnabled: { instagram: false, facebook: true, youtube: true, linkedin: true }, connectAvailable: { instagram: false, facebook: false } }),
       );
       const { fixture } = createComponent();
 
@@ -112,7 +112,7 @@ describe('ScorePreviewComponent — role-choice CTA', () => {
 
     it('moves off a tab that gets disabled out from under the visitor currently on it', () => {
       apiSpy.getPlatformFlags.and.returnValue(
-        of({ platformsEnabled: { instagram: true, facebook: true, youtube: false, linkedin: true }, metaConfigured: false }),
+        of({ platformsEnabled: { instagram: true, facebook: true, youtube: false, linkedin: true }, connectAvailable: { instagram: false, facebook: false } }),
       );
       const { component, fixture } = createComponent();
       component.selectedPlatform = 'youtube';

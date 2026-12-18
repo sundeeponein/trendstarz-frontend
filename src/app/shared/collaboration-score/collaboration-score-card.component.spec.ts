@@ -22,7 +22,7 @@ describe('CollaborationScoreCardComponent — connections passthrough', () => {
     ]);
     apiSpy.getConnections.and.returnValue(of({ instagram: null, facebook: null }));
     apiSpy.getPlatformFlags.and.returnValue(
-      of({ platformsEnabled: { instagram: true, facebook: true, youtube: true, linkedin: true }, metaConfigured: true }),
+      of({ platformsEnabled: { instagram: true, facebook: true, youtube: true, linkedin: true }, connectAvailable: { instagram: true, facebook: true } }),
     );
     apiSpy.getAuditHistory.and.returnValue(of({ history: [] }));
 

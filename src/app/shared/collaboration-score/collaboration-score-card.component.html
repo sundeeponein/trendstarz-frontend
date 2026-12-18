@@ -41,11 +41,11 @@
     <p class="text-muted">See how brands evaluate your public profile.</p>
     <button type="button" class="cs-card__reanalyze" (click)="onReAnalyzeClick()">Generate Free Score</button>
     <div class="cs-card__empty-connect" *ngIf="!isConnected('instagram') || !isConnected('facebook')">
-      <p class="text-muted small mb-1">{{ metaConfigured ? 'Get a more accurate score — connect your accounts:' : 'Enter your stats manually below to get a Beta score for now.' }}</p>
+      <p class="text-muted small mb-1">{{ canConnect('instagram') || canConnect('facebook') ? 'Get a more accurate score — connect your accounts:' : 'Enter your stats manually below to get a Beta score for now.' }}</p>
       <button
         type="button"
         class="btn btn-sm btn-outline-primary me-2"
-        *ngIf="!isConnected('instagram') && metaConfigured"
+        *ngIf="!isConnected('instagram') && canConnect('instagram')"
         [disabled]="connectingPlatform === 'instagram'"
         (click)="connectPlatform('instagram')"
       >
@@ -54,7 +54,7 @@
       <button
         type="button"
         class="btn btn-sm btn-outline-primary"
-        *ngIf="!isConnected('facebook') && metaConfigured"
+        *ngIf="!isConnected('facebook') && canConnect('facebook')"
         [disabled]="connectingPlatform === 'facebook'"
         (click)="connectPlatform('facebook')"
       >
@@ -63,7 +63,7 @@
       <button
         type="button"
         class="btn btn-sm btn-outline-secondary me-2"
-        *ngIf="!isConnected('instagram') && !metaConfigured"
+        *ngIf="!isConnected('instagram') && !canConnect('instagram')"
         disabled
         title="We're finishing verification with Meta — connecting your account will be available soon."
       >
@@ -72,7 +72,7 @@
       <button
         type="button"
         class="btn btn-sm btn-outline-secondary"
-        *ngIf="!isConnected('facebook') && !metaConfigured"
+        *ngIf="!isConnected('facebook') && !canConnect('facebook')"
         disabled
         title="We're finishing verification with Meta — connecting your account will be available soon."
       >
@@ -246,7 +246,7 @@
           <button
             type="button"
             class="btn btn-sm btn-outline-primary cs-card__connect-btn"
-            *ngIf="(p.platform === 'Instagram' || p.platform === 'Facebook') && !isConnected(p.platform) && metaConfigured"
+            *ngIf="(p.platform === 'Instagram' || p.platform === 'Facebook') && !isConnected(p.platform) && canConnect(p.platform)"
             [disabled]="connectingPlatform === p.platform.toLowerCase()"
             (click)="connectPlatform(p.platform.toLowerCase() === 'instagram' ? 'instagram' : 'facebook')"
           >
@@ -255,7 +255,7 @@
           <button
             type="button"
             class="btn btn-sm btn-outline-secondary cs-card__connect-btn"
-            *ngIf="(p.platform === 'Instagram' || p.platform === 'Facebook') && !isConnected(p.platform) && !metaConfigured"
+            *ngIf="(p.platform === 'Instagram' || p.platform === 'Facebook') && !isConnected(p.platform) && !canConnect(p.platform)"
             disabled
             title="We're finishing verification with Meta — connecting your account will be available soon."
           >
