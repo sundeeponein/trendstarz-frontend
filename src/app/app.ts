@@ -353,7 +353,7 @@ export class App implements OnInit {
       },
       '/refund-policy': {
         title: 'Refund Policy | TrendStarz',
-        description: 'Read the refund policy for TrendStarz subscriptions and payments.',
+        description: 'Read the refund policy for TrendStarz Premium plans and campaign payments.',
       },
       '/contact': {
         title: 'Contact Us | TrendStarz',
