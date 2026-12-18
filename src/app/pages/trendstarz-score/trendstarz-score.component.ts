@@ -10,6 +10,7 @@ import { CollaborationScoreApiService, CollaborationScoreWeights } from '../../s
 import { CollaborationScoreUiUtilsService } from '../../services/collaboration-score-ui-utils.service';
 import { ConfigService } from '../../shared/config.service';
 import { formatMilestoneCount } from '../../shared/utils/platform-stats.util';
+import { ScoreExplainerComponent, ScoreExplainerView } from './score-explainer.component';
 
 interface AudienceCard {
   role: string;
@@ -76,7 +77,7 @@ interface PlatformSupportRow {
 @Component({
   selector: 'app-trendstarz-score',
   standalone: true,
-  imports: [CommonModule, RouterModule, FaqAccordionComponent, ScorePreviewComponent],
+  imports: [CommonModule, RouterModule, FaqAccordionComponent, ScorePreviewComponent, ScoreExplainerComponent],
   templateUrl: './trendstarz-score.component.html',
   styleUrls: ['./trendstarz-score.component.scss'],
 })
@@ -158,7 +159,7 @@ export class TrendstarzScoreComponent implements OnInit, AfterViewInit, OnDestro
       title: 'Content Quality',
       weightKey: 'contentQuality',
       tone: 'indigo',
-      description: 'Engagement on your recent posts (likes and comments relative to views), blended with an AI review of your captions and content when available.',
+      description: 'Engagement on your recent posts (likes and comments compared with views on YouTube, or with followers on Instagram and Facebook).',
     },
     {
       icon: 'bi-calendar3',
@@ -260,7 +261,9 @@ export class TrendstarzScoreComponent implements OnInit, AfterViewInit, OnDestro
   /** Live platform switches from Collaboration Score Settings. Rows default to shown, but
    *  Meta platforms default to not-live so a failed request never over-claims "Live". */
   private platformsEnabled: Record<PlatformKey, boolean> = { instagram: true, youtube: true, facebook: true, linkedin: true, twitter: true };
-  private connectAvailable = { instagram: false, facebook: false };
+  connectAvailable = { instagram: false, facebook: false };
+  aiInUse: boolean | null = null;
+  explainerView: ScoreExplainerView = 'creators';
 
   /** Live count for the closing banner ("150+"); empty below 50 so a small number is never shown. */
   verifiedCreatorsLabel = '';
@@ -303,7 +306,7 @@ export class TrendstarzScoreComponent implements OnInit, AfterViewInit, OnDestro
     {
       question: 'Can I update my score later?',
       answer:
-        'Yes. You can re-analyze your profile at any time as you improve it or connect more platforms, so your score always reflects your current profile.',
+        'Yes. Your first analysis is free. After that there is a waiting period between analyses and a small fee. Your score page shows the date you can re-analyze and the price.',
     },
   ];
 
@@ -333,12 +336,17 @@ export class TrendstarzScoreComponent implements OnInit, AfterViewInit, OnDestro
         'Discover your TrendScore to understand your campaign readiness, improve your creator profile, and attract more brand opportunities.',
     });
     if (this.isBrowser) {
+      // Brands (and links with ?view=brands) start on the brand explanation.
+      const isBrand = String(this.session.getUser()?.role || '').toLowerCase() === 'brand';
+      if (isBrand || new URLSearchParams(window.location.search).get('view') === 'brands') this.explainerView = 'brands';
       this.scoreApi.getPlatformFlags().subscribe({
         next: (flags) => {
           this.scoreUi.setWeights(flags?.scoreWeights);
           if (flags?.platformsEnabled) this.platformsEnabled = { ...this.platformsEnabled, ...flags.platformsEnabled };
           if (flags?.connectAvailable) this.connectAvailable = flags.connectAvailable;
           this.scoreUi.setThresholds(flags?.scoreThresholds);
+          this.aiInUse = flags?.aiInUse ?? null;
+          this.cd.markForCheck();
         },
         error: () => {}, // keep the defaults
       });

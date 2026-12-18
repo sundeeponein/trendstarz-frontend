@@ -212,7 +212,7 @@
             </div>
           </div>
           <p class="csd-platform-reason text-muted" *ngFor="let p of audit.platformsCollected">
-            <span *ngIf="p.confidenceReason"><strong>{{ p.platform }}:</strong> {{ p.confidenceReason }}</span>
+            <span *ngIf="p.confidenceReason"><strong>{{ p.platform }}:</strong> {{ p.confidenceReason }} {{ p.engagementNote }}</span>
           </p>
         </div>
       </div>

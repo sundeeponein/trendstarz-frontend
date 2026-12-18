@@ -1,18 +1,17 @@
 import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Meta, Title } from '@angular/platform-browser';
-import { Router } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { AnalyticsService } from '../../core/analytics.service';
 import { SessionService } from '../../core/session.service';
 import { TrendstarzScoreComponent } from './trendstarz-score.component';
 
 describe('TrendstarzScoreComponent', () => {
-  let routerSpy: jasmine.SpyObj<Router>;
+  let routerSpy: { navigate: jasmine.Spy };
   let sessionSpy: jasmine.SpyObj<SessionService>;
   let analyticsSpy: jasmine.SpyObj<AnalyticsService>;
 
   beforeEach(async () => {
-    routerSpy = jasmine.createSpyObj<Router>('Router', ['navigate']);
     sessionSpy = jasmine.createSpyObj<SessionService>('SessionService', ['getToken', 'getUser']);
     analyticsSpy = jasmine.createSpyObj<AnalyticsService>('AnalyticsService', [
       'trackTrendstarzScoreCheckClicked',
@@ -23,12 +22,13 @@ describe('TrendstarzScoreComponent', () => {
     await TestBed.configureTestingModule({
       imports: [TrendstarzScoreComponent],
       providers: [
-        { provide: Router, useValue: routerSpy },
+        provideRouter([]),
         { provide: SessionService, useValue: sessionSpy },
         { provide: AnalyticsService, useValue: analyticsSpy },
         { provide: PLATFORM_ID, useValue: 'browser' },
       ],
     }).compileComponents();
+    routerSpy = { navigate: spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true) };
   });
 
   function createComponent() {
@@ -149,5 +149,20 @@ describe('TrendstarzScoreComponent', () => {
       (el: any) => el.textContent.trim(),
     );
     expect(headings).not.toContain('Coming Soon');
+  });
+
+  it('opens the brand explanation for a logged-in brand, the creator one otherwise', () => {
+    sessionSpy.getToken.and.returnValue('token');
+    sessionSpy.getUser.and.returnValue({ role: 'Brand' });
+    expect(createComponent().component.explainerView).toBe('brands');
+    sessionSpy.getUser.and.returnValue({ role: 'influencer' });
+    expect(createComponent().component.explainerView).toBe('creators');
+  });
+
+  it('no longer claims an AI review, or that re-analysis is possible at any time', () => {
+    sessionSpy.getUser.and.returnValue(null);
+    const { component } = createComponent();
+    expect(JSON.stringify(component.scoreComponents)).not.toContain('AI review');
+    expect(JSON.stringify(component.faqs)).not.toContain('at any time');
   });
 });
