@@ -169,7 +169,7 @@
           {{ influencer.name }} is a {{ influencer.categories.join(', ') }} creator
           <span *ngIf="influencer.location?.state"> based in {{ influencer.location.state }}</span>.
           <span *ngIf="getTotalFollowers() > 0">
-            With {{ formatFollowers(getTotalFollowers()) }} followers across
+            With {{ formatFollowers(getTotalFollowers()) }} combined followers across
             {{ influencer.socialMedia?.length || 0 }} platform{{ influencer.socialMedia?.length === 1 ? '' : 's' }},
             {{ influencer.name?.split(' ')[0] || 'they' }} creates engaging content helping audiences.
           </span>

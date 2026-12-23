@@ -13,6 +13,8 @@ import { ToastService } from '../toast/toast.service';
 import { AnalyticsService } from '../../core/analytics.service';
 import { ScoreRingComponent } from './score-ring.component';
 import { metaConnectErrorMessage, metaDisconnectMessage } from './meta-connect-messages';
+import { PlatformSource } from '../../services/collaboration-score-api.service';
+import { platformSourceChecked, platformSourceFollowers, platformSourceHint, platformSourceIcon, platformSourceLabel, platformSourceVerified } from './platform-source.util';
 
 @Component({
   selector: 'app-collaboration-score-card',
@@ -323,6 +325,18 @@ export class CollaborationScoreCardComponent implements OnInit, OnChanges {
       return `Next free check on ${date}. Want it sooner? Re-check now${fee}.`;
     }
     return '';
+  }
+
+  /** Where this platform's figures came from (label, number, date). */
+  sourceFor(platform: string): PlatformSource | null {
+    return this.audit?.platformSources?.find((s) => s.platform === platform) ?? null;
+  }
+  sourceLabel(s: PlatformSource): string { return platformSourceLabel(s, 'creator'); }
+  sourceHint(s: PlatformSource): string { return platformSourceHint(s, 'creator'); }
+  sourceIcon(s: PlatformSource): string { return platformSourceIcon(s); }
+  sourceVerified(s: PlatformSource): boolean { return platformSourceVerified(s); }
+  sourceDetail(s: PlatformSource): string {
+    return [platformSourceFollowers(s), platformSourceChecked(s)].filter(Boolean).join(' · ');
   }
 
   platformIcon(platform: string): string {

@@ -477,3 +477,28 @@
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
+
+.cs-card__method {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cs-card__ai-review {
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f5f3ff;
+  border: 1px solid #e4defc;
+
+  ul { padding-left: 18px; margin-top: 4px; }
+}
+
+.cs-card__platform-source {
+  margin-top: 2px;
+  font-size: 0.74rem;
+  color: rgba(11, 18, 32, 0.62);
+
+  &--verified { color: #15803d; font-weight: 600; }
+}
+.cs-card__platform-source-detail { font-weight: 400; color: rgba(11, 18, 32, 0.55); }

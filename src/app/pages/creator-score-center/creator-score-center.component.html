@@ -95,6 +95,9 @@
             <span class="badge rounded-pill" [ngClass]="entry.isPaid ? 'bg-warning-subtle text-warning-emphasis' : 'bg-success-subtle text-success-emphasis'">
               {{ entry.isPaid ? 'Paid' : 'Free' }}
             </span>
+            <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis" *ngIf="entry.scoringMethod === 'standard+ai'" title="Standard score plus an AI review (advice only)">
+              + AI review
+            </span>
             <span class="csc-history-card-view" aria-hidden="true">
               <i class="bi" [ngClass]="expandedVersion === entry.version ? 'bi-eye-slash' : 'bi-eye'"></i>
             </span>

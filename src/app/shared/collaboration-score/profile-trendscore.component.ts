@@ -1,7 +1,8 @@
 import { ChangeDetectorRef, Component, Input, OnChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { CollaborationAudit, CollaborationScoreApiService } from '../../services/collaboration-score-api.service';
+import { CollaborationAudit, CollaborationScoreApiService, PlatformSource } from '../../services/collaboration-score-api.service';
+import { platformSourceChecked, platformSourceFollowers, platformSourceHint, platformSourceIcon, platformSourceLabel, platformSourceVerified } from './platform-source.util';
 import { CollaborationScoreUiUtilsService } from '../../services/collaboration-score-ui-utils.service';
 import { VisibilityService } from '../../core/visibility.service';
 
@@ -39,6 +40,12 @@ import { VisibilityService } from '../../core/visibility.service';
         </span>
         <p class="pts-copy">Based on profile completeness, content quality, posting consistency and branding.
           <a routerLink="/trendstarz-score">How TrendScore works</a></p>
+        <ul class="pts-sources" *ngIf="audit.platformSources?.length" aria-label="Where the figures come from">
+          <li *ngFor="let s of audit.platformSources" [class.pts-source--verified]="verified(s)" [title]="hint(s)">
+            <i class="bi" [ngClass]="icon(s)" aria-hidden="true"></i>
+            <strong>{{ s.platform }}</strong> {{ label(s) }}<span class="pts-source-detail" *ngIf="detail(s)"> · {{ detail(s) }}</span>
+          </li>
+        </ul>
       </div>
     </div>
   `,
@@ -70,6 +77,11 @@ import { VisibilityService } from '../../core/visibility.service';
     .pts-title { margin: 2px 0 6px; font-weight: 800; color: #0b1220; }
     .pts-copy { margin: 8px 0 0; font-size: 0.82rem; color: rgba(11,18,32,.62); }
     .pts-copy a { color: #ea580c; font-weight: 600; text-decoration: none; }
+    .pts-sources { list-style: none; margin: 10px 0 0; padding: 0; font-size: 0.8rem; color: rgba(11,18,32,.68); }
+    .pts-sources li { margin-top: 4px; }
+    .pts-sources i { margin-right: 4px; }
+    .pts-source--verified, .pts-source--verified i { color: #15803d; }
+    .pts-source-detail { color: rgba(11,18,32,.55); }
     .pts-btn {
       flex-shrink: 0; padding: 8px 16px; border-radius: 10px; text-decoration: none;
       background: linear-gradient(90deg, #ff7a00, #ff4d1a); color: #fff; font-weight: 700; font-size: 0.84rem;
@@ -95,6 +107,14 @@ export class ProfileTrendscoreComponent implements OnChanges {
 
   get isLoggedIn(): boolean {
     return this.visibility.isLoggedIn();
+  }
+
+  label(s: PlatformSource): string { return platformSourceLabel(s, 'brand'); }
+  hint(s: PlatformSource): string { return platformSourceHint(s, 'brand'); }
+  icon(s: PlatformSource): string { return platformSourceIcon(s); }
+  verified(s: PlatformSource): boolean { return platformSourceVerified(s); }
+  detail(s: PlatformSource): string {
+    return [platformSourceFollowers(s), platformSourceChecked(s)].filter(Boolean).join(' · ');
   }
 
   get ringBackground(): string {

@@ -33,6 +33,16 @@ export interface CollaborationScorePlatformCollected {
   miniScore?: number;
 }
 
+/** Where a platform's figures came from (server: platform-sources.util.ts). */
+export interface PlatformSource {
+  platform: string;
+  source: "connected" | "public" | "self_reported";
+  followers: number | null;
+  checkedAt: string | null;
+  /** An admin confirmed the account is the creator's (always true when connected). */
+  ownershipVerified?: boolean;
+}
+
 export interface CollaborationAudit {
   userId: string;
   userType: "Influencer" | "Brand" | "Photographer";
@@ -60,6 +70,8 @@ export interface CollaborationAudit {
   createdAt: string;
   // Self/admin only — brand-role responses never include these.
   platformsCollected?: CollaborationScorePlatformCollected[];
+  /** Source label per platform — sent to creators and brands. */
+  platformSources?: PlatformSource[];
   canReanalyze?: boolean;
   reanalysisAvailableAt?: string | null;
   reanalysisFeeRupees?: number;
@@ -67,6 +79,10 @@ export interface CollaborationAudit {
   // since the current audit. Folded into canReanalyze server-side; surfaced
   // here too so the UI can show the right reason a Re-analyze is disabled.
   hasChanges?: boolean;
+  /** "standard" (fixed rules) or "standard+ai" (fixed rules plus an AI review that doesn't change the number). */
+  scoringMethod?: "standard" | "standard+ai";
+  /** Self/admin only — the AI review saved beside a paid "standard+ai" score; advice only. */
+  aiAnalysis?: { strengths?: string[]; improvements?: string[]; visualBrandingNotes?: string } | null;
   /** Self/admin only — the next re-check is free (first check, then one every month). */
   reanalysisFree?: boolean;
   /** Self/admin only — when the next free re-check is due, while it isn't yet. */
@@ -102,6 +118,7 @@ export interface CollaborationAuditHistoryEntry {
   campaignReadiness: string;
   trendstarzRecommended: boolean;
   isPaid: boolean;
+  scoringMethod?: "standard" | "standard+ai";
   createdAt: string;
   scoreDelta: number | null;
 }

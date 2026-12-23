@@ -167,6 +167,22 @@
       </div>
     </div>
 
+    <!-- How this score was made: always the standard rules; a paid re-check
+         may add an AI review, which is advice only and never changes the number. -->
+    <p class="cs-card__method text-muted small mb-2">
+      <i class="bi" [ngClass]="audit.scoringMethod === 'standard+ai' ? 'bi-stars' : 'bi-check2-circle'" aria-hidden="true"></i>
+      {{ audit.scoringMethod === 'standard+ai' ? 'Standard score + AI review. The AI review is advice only and does not change your score.' : 'Standard score: calculated with fixed rules, no AI.' }}
+    </p>
+
+    <div class="cs-card__ai-review" *ngIf="audit.scoringMethod === 'standard+ai' && audit.aiAnalysis as ai">
+      <div class="cs-card__improvement-title">AI review</div>
+      <ul class="mb-0 small" *ngIf="ai.strengths?.length || ai.improvements?.length || ai.visualBrandingNotes">
+        <li *ngFor="let s of ai.strengths">{{ s }}</li>
+        <li *ngFor="let s of ai.improvements">{{ s }}</li>
+        <li *ngIf="ai.visualBrandingNotes">{{ ai.visualBrandingNotes }}</li>
+      </ul>
+    </div>
+
     <!-- At-a-glance summary: both subtotals + the one thing to fix next, so
          that's visible without scrolling into the full breakdown below. -->
     <div class="cs-card__score-summary" *ngIf="hasSubScoreBreakdown">
@@ -245,6 +261,10 @@
             </div>
             <div class="cs-card__platform-pill-score text-muted" *ngIf="p.miniScore != null" [title]="'Content Quality + Posting Consistency for ' + p.platform + ' alone — not the full TrendStarz Score.'">
               Platform Quality: <strong>{{ p.miniScore }}/100</strong>
+            </div>
+            <div class="cs-card__platform-source" *ngIf="sourceFor(p.platform) as s" [class.cs-card__platform-source--verified]="sourceVerified(s)" [title]="sourceHint(s)">
+              <i class="bi" [ngClass]="sourceIcon(s)" aria-hidden="true"></i> {{ sourceLabel(s) }}
+              <span class="cs-card__platform-source-detail" *ngIf="sourceDetail(s)">· {{ sourceDetail(s) }}</span>
             </div>
           </div>
           <button

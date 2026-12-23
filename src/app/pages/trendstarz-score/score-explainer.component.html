@@ -9,7 +9,7 @@
   <p class="sx-lead">
     Change this example to see the score and tips update.
     <ng-container *ngIf="aiInUse === false">TrendScore uses fixed rules, not AI.</ng-container>
-    <ng-container *ngIf="aiInUse">Your real score can also include an AI review of your bio and YouTube titles and descriptions.</ng-container>
+    <ng-container *ngIf="aiInUse">Your score always comes from fixed rules, and free checks never use AI. A paid re-check can also include an AI review of your bio and YouTube titles, as advice only: it doesn't change your score.</ng-container>
   </p>
 
   <div class="sx-calc" *ngIf="result as r">
@@ -89,7 +89,7 @@
   <h2>Compare creators on more than followers</h2>
   <p class="sx-lead">
     TrendScore shows how complete, active and campaign-ready a creator's profile is. Every creator is scored with the same
-    rules<ng-container *ngIf="aiInUse === false">, without AI</ng-container>. Paying us does not raise a score.
+    fixed rules. AI never changes a score, and paying us does not raise one.
   </p>
   <p class="sx-lead">Use it to shortlist creators. Then open the profile to check whether the style, audience and price suit your campaign.</p>
   <div class="sx-cards">

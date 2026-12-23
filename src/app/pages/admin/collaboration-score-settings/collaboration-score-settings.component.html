@@ -108,7 +108,7 @@
           </label>
         </div>
         <p class="text-muted small mb-0">
-          When off, every audit uses the rules-only score — no Claude API calls, no cost. Turn this on only once you're ready to spend on AI-scored audits.
+          Free checks never use AI, whatever this switch says. When on, only a paid re-check also gets an AI review (about ₹1 per paid check), saved as advice beside the score: the score number always comes from the fixed rules. When off, no Claude API calls and no cost.
         </p>
       </div>
     </div>
@@ -150,38 +150,6 @@
         <p class="small mt-2 mb-0" [ngClass]="scoreWeightsSum === 100 ? 'text-success' : 'text-danger'">
           Total: {{ scoreWeightsSum }} / 100 {{ scoreWeightsSum === 100 ? '✓' : '— must equal 100 to save' }}
         </p>
-      </div>
-    </div>
-
-    <!-- Weights -->
-    <div class="card mb-4">
-      <div class="card-body">
-        <h2 class="h6 fw-bold mb-3">Rules vs. AI Blend</h2>
-        <p class="text-muted small">
-          How much of Content Quality and Professional Branding comes from rules vs. AI. Each pair must sum to 100.
-        </p>
-        <div class="row g-3">
-          <div class="col-md-3">
-            <label class="form-label small fw-bold">Content Quality — Rules %</label>
-            <input type="number" class="form-control" min="0" max="100"
-              [(ngModel)]="settings.weights.contentQuality.rulesPercent" name="cqRules">
-          </div>
-          <div class="col-md-3">
-            <label class="form-label small fw-bold">Content Quality — AI %</label>
-            <input type="number" class="form-control" min="0" max="100"
-              [(ngModel)]="settings.weights.contentQuality.aiPercent" name="cqAi">
-          </div>
-          <div class="col-md-3">
-            <label class="form-label small fw-bold">Professional Branding — Rules %</label>
-            <input type="number" class="form-control" min="0" max="100"
-              [(ngModel)]="settings.weights.professionalBranding.rulesPercent" name="pbRules">
-          </div>
-          <div class="col-md-3">
-            <label class="form-label small fw-bold">Professional Branding — AI %</label>
-            <input type="number" class="form-control" min="0" max="100"
-              [(ngModel)]="settings.weights.professionalBranding.aiPercent" name="pbAi">
-          </div>
-        </div>
       </div>
     </div>
 
