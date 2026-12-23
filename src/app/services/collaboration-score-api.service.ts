@@ -67,6 +67,14 @@ export interface CollaborationAudit {
   // since the current audit. Folded into canReanalyze server-side; surfaced
   // here too so the UI can show the right reason a Re-analyze is disabled.
   hasChanges?: boolean;
+  /** Self/admin only — the next re-check is free (first check, then one every month). */
+  reanalysisFree?: boolean;
+  /** Self/admin only — when the next free re-check is due, while it isn't yet. */
+  nextFreeCheckAt?: string | null;
+  /** Self/admin only — the profile changed since this score (unlocks Re-Analyze). */
+  profileChanged?: boolean;
+  /** Self/admin only — a Sync found new data on their accounts since this score. */
+  platformChanges?: boolean;
 }
 
 export interface CollaborationSyncPlatformStatus {
@@ -385,6 +393,13 @@ export class CollaborationScoreApiService {
     return this.http
       .post<{ success: boolean; metaAccessRemoved?: boolean }>(`${this.apiUrl}/audit/disconnect/${platform}`, {})
       .pipe(map((res) => unwrap<{ success: boolean; metaAccessRemoved?: boolean }>(res)));
+  }
+
+  /** Which platforms would still give this account a free score on connecting (once per platform per account). */
+  getFreeConnectScore(): Observable<{ instagram: boolean; facebook: boolean }> {
+    return this.http
+      .get<{ instagram: boolean; facebook: boolean }>(`${this.apiUrl}/audit/free-connect-score`)
+      .pipe(map((res) => unwrap<{ instagram: boolean; facebook: boolean }>(res)));
   }
 
   getConnections(): Observable<SocialConnections> {

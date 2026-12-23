@@ -285,10 +285,15 @@ describe('CreatorScoreCenterComponent', () => {
     const { fixture, component } = createComponent();
     fixture.detectChanges();
     apiSpy.getAuditHistory.calls.reset();
+    // Re-read as the owner afterwards, with the new free date and lock.
+    apiSpy.getAudit.and.returnValue(of(fakeAudit({ collaborationScore: 55, reanalysisFree: false, canReanalyze: false }) as any));
+    apiSpy.getAudit.calls.reset();
 
     component.onReAnalyze();
 
+    expect(apiSpy.getAudit).toHaveBeenCalled();
     expect(component.audit?.collaborationScore).toBe(55);
+    expect(component.audit?.reanalysisFree).toBe(false);
     expect(component.reAnalyzing).toBe(false);
     expect(apiSpy.getAuditHistory).toHaveBeenCalled();
   });

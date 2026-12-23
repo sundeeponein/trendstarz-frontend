@@ -306,7 +306,7 @@ export class TrendstarzScoreComponent implements OnInit, AfterViewInit, OnDestro
     {
       question: 'Can I update my score later?',
       answer:
-        'Yes. Your first analysis is free. After that there is a waiting period between analyses and a small fee. Your score page shows the date you can re-analyze and the price.',
+        'Yes. Your first analysis is free, and you get one free re-check every month. Re-Analyze unlocks once you change something, such as acting on one of your improvement tips or posting new content. Want a re-check sooner? You can get one for a small fee. Your score page shows your next free date and the price.',
     },
   ];
 

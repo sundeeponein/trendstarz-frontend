@@ -35,7 +35,7 @@ export class CollaborationScoreCardComponent implements OnInit, OnChanges {
    * so every other existing consumer is unaffected.
    */
   @Input() initialConnections?: SocialConnections | null;
-  /** Emitted only for the free, first-ever audit — parent runs its existing runMyAudit() flow. */
+  /** Emitted for a free check (first, or the monthly one) — parent runs its existing runMyAudit() flow. */
   @Output() reAnalyze = new EventEmitter<void>();
   /** Emitted after a paid re-analysis completes — parent should replace its audit state with this. */
   @Output() auditRefreshed = new EventEmitter<CollaborationAudit>();
@@ -280,14 +280,15 @@ export class CollaborationScoreCardComponent implements OnInit, OnChanges {
     return this.loading || this.reAnalyzing || this.payingForReanalysis || this.audit?.canReanalyze === false;
   }
 
-  /** True once a first audit already exists — the next click is the paid flow, not the free one. */
+  /** A score exists and the next re-check isn't free: the click is the paid flow. */
   get isPaidReanalysis(): boolean {
-    return this.audit != null;
+    return this.audit != null && this.audit.reanalysisFree !== true;
   }
 
   get reanalyzeLabel(): string {
     if (this.payingForReanalysis) return 'Processing payment…';
     if (this.reAnalyzing) return 'Analyzing…';
+    if (this.audit?.reanalysisFree === true) return 'Re-Analyze — Free';
     if (this.isPaidReanalysis && this.audit?.reanalysisFeeRupees != null) {
       return `Re-Analyze — ₹${this.audit.reanalysisFeeRupees}`;
     }
@@ -295,33 +296,33 @@ export class CollaborationScoreCardComponent implements OnInit, OnChanges {
   }
 
   get reanalyzeTooltip(): string {
-    if (this.audit?.canReanalyze === false && this.audit.reanalysisAvailableAt) {
-      const date = new Date(this.audit.reanalysisAvailableAt).toLocaleDateString();
-      return `Available ${date}`;
-    }
-    if (this.audit?.canReanalyze === false && this.audit.hasChanges === false) {
-      return 'Your score already reflects the latest synced profile.';
-    }
-    return '';
+    return this.reanalyzeSyncMessage;
   }
 
-  /**
-   * Message line shown under the Re-Analyze button once the cooldown has
-   * already elapsed — distinguishes "nothing changed" from "changes found"
-   * so the creator knows whether syncing again is worth it. Not shown at
-   * all while the cooldown itself is still the blocker (that has its own
-   * date-specific note above).
-   */
+  /** Why Re-Analyze is locked: nothing changed since the last score. */
   get reanalyzeSyncMessage(): string {
     if (!this.audit || this.audit.canReanalyze !== false) return '';
-    if (this.audit.reanalysisAvailableAt) return ''; // cooldown note already covers this case
-    if (this.audit.hasChanges === false) return 'Your score already reflects the latest synced profile.';
-    return '';
+    return 'Re-Analyze unlocks after you change something: make one of the improvements below, or sync your accounts to pick up new posts.';
   }
 
+  /** What changed, so the creator knows a re-check will count it. */
   get reanalyzeChangesDetectedMessage(): string {
-    if (!this.audit || !this.audit.hasChanges) return '';
-    return 'Changes detected on your connected platforms.';
+    if (!this.audit || !this.audit.hasChanges || this.audit.canReanalyze === false) return '';
+    if (this.audit.profileChanged && this.audit.platformChanges) return 'Changes found on your profile and connected accounts.';
+    if (this.audit.platformChanges) return 'Changes found on your connected accounts.';
+    return 'Changes found on your profile.';
+  }
+
+  /** Free now, or when the next free check is and what an earlier one costs. */
+  get freeCheckMessage(): string {
+    if (!this.audit) return '';
+    if (this.audit.reanalysisFree === true) return 'Your free check for this month is ready.';
+    if (this.audit.nextFreeCheckAt) {
+      const date = new Date(this.audit.nextFreeCheckAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+      const fee = this.audit.reanalysisFeeRupees != null ? ` for ₹${this.audit.reanalysisFeeRupees}` : '';
+      return `Next free check on ${date}. Want it sooner? Re-check now${fee}.`;
+    }
+    return '';
   }
 
   platformIcon(platform: string): string {
@@ -335,8 +336,8 @@ export class CollaborationScoreCardComponent implements OnInit, OnChanges {
 
   onReAnalyzeClick(): void {
     if (this.reanalyzeDisabled) return;
-    if (!this.audit) {
-      // First-ever audit is free — unchanged, parent-owned flow.
+    if (!this.audit || this.audit.reanalysisFree === true) {
+      // Free check (first, or this month's) — parent-owned flow, no payment.
       this.reAnalyze.emit();
       return;
     }

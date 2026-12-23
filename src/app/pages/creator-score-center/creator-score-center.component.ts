@@ -287,7 +287,7 @@ export class CreatorScoreCenterComponent implements OnInit {
     this.cdr.detectChanges();
   }
 
-  /** First-ever free audit only — CollaborationScoreCardComponent runs its own paid re-analysis flow internally. */
+  /** A free check (first, or the monthly one) — CollaborationScoreCardComponent runs the paid re-check itself. */
   onReAnalyze(): void {
     if (this.reAnalyzing) return;
     this.reAnalyzing = true;
@@ -296,14 +296,17 @@ export class CreatorScoreCenterComponent implements OnInit {
         this.ngZone.run(() => {
           this.audit = audit;
           this.reAnalyzing = false;
+          // Re-read it as the owner, so the button shows the new free date and lock.
+          this.loadAudit();
           this.loadHistory();
           this.cdr.detectChanges();
         });
       },
-      error: () => {
+      error: (err) => {
         this.ngZone.run(() => {
           this.reAnalyzing = false;
-          this.toast.error('Could not refresh your TrendStarz Score. Please try again.');
+          const message = err?.error?.message;
+          this.toast.error(typeof message === 'string' && message ? message : 'Could not refresh your TrendStarz Score. Please try again.');
           this.cdr.detectChanges();
         });
       },

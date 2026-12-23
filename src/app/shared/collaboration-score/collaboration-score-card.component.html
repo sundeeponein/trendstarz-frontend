@@ -20,6 +20,10 @@
     You can re-analyze again on {{ audit.reanalysisAvailableAt | date:'mediumDate' }}.
   </div>
 
+  <div class="cs-card__cooldown-note" *ngIf="!loading && freeCheckMessage">
+    {{ freeCheckMessage }}
+  </div>
+
   <div class="cs-card__cooldown-note" *ngIf="!loading && reanalyzeSyncMessage">
     {{ reanalyzeSyncMessage }}
   </div>

@@ -39,3 +39,21 @@
     <a *ngIf="audit" routerLink="/dashboard/trendstarz-score" class="cssw-link">View report <i class="bi bi-arrow-right"></i></a>
   </ng-container>
 </div>
+
+<!-- Connect offer: only once Connect is switched on, for platforms not yet connected. -->
+<div class="cssw-connect" *ngIf="!loading && connectOffer.length" role="region" aria-label="Connect your accounts">
+  <p class="cssw-connect-title">{{ offerIsFree ? 'Get your real TrendScore, free' : 'Make your TrendScore more accurate' }}</p>
+  <p class="cssw-connect-copy">
+    Connect {{ connectOffer.length === 2 ? 'Instagram or your Facebook Page' : (connectOffer[0] === 'instagram' ? 'Instagram' : 'your Facebook Page') }}
+    and we'll measure your engagement and how regularly you post.
+    <ng-container *ngIf="offerIsFree">Your first score after connecting is free.</ng-container>
+  </p>
+  <div class="cssw-connect-actions">
+    <button *ngFor="let p of connectOffer" type="button" class="cssw-connect-btn" [disabled]="!!connecting" (click)="connect(p)">
+      <i class="bi" [ngClass]="p === 'instagram' ? 'bi-instagram' : 'bi-facebook'" aria-hidden="true"></i>
+      {{ connecting === p ? 'Opening…' : connectLabel(p) }}
+    </button>
+  </div>
+  <p class="cssw-connect-note" *ngIf="connectOffer.includes('instagram')">Instagram must be a Professional account (Creator or Business). You can switch for free in Instagram settings.</p>
+  <p class="cssw-connect-error" *ngIf="connectFailed" role="alert">Couldn't start the connection. Please try again.</p>
+</div>

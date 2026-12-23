@@ -107,7 +107,63 @@ $muted: rgba(11, 18, 32, 0.62);
   &:hover { border-color: #ea580c; color: #ea580c; }
 }
 
+.cssw-connect {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #fff7f2;
+  border: 1px solid #ffe0cc;
+}
+
+.cssw-connect-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: $ink;
+}
+
+.cssw-connect-copy,
+.cssw-connect-note {
+  margin: 4px 0 0;
+  font-size: 0.84rem;
+  color: $muted;
+}
+
+.cssw-connect-note { font-size: 0.78rem; }
+
+.cssw-connect-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.cssw-connect-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1.5px solid #ea580c;
+  background: #fff;
+  color: #c2410c;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:hover:not(:disabled) { background: #ea580c; color: #fff; }
+  &:disabled { opacity: 0.6; cursor: default; }
+}
+
+.cssw-connect-error {
+  margin: 8px 0 0;
+  font-size: 0.82rem;
+  color: #b91c1c;
+}
+
 @media (max-width: 575.98px) {
+  .cssw-connect-btn { width: 100%; justify-content: center; }
+
   .cssw-card { flex-wrap: wrap; }
   .cssw-icon { display: none; }
   .cssw-score-badge { width: 52px; height: 52px; font-size: 1.1rem; }

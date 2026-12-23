@@ -3,9 +3,6 @@
   <p class="text-muted mb-4">
     Control the AI layer, scoring thresholds, and rollout for the TrendStarz Score.
   </p>
-  <p *ngIf="settings" class="text-muted small font-monospace" style="word-break: break-all;">
-    DEBUG server instance = {{ settings._serverInstanceId }} · doc _id = {{ settings._id }} · updatedAt = {{ settings.updatedAt }}
-  </p>
 
   <div *ngIf="loading" class="d-flex align-items-center gap-2 text-muted">
     <div class="spinner-border spinner-border-sm text-primary"></div>
@@ -219,13 +216,6 @@
         <p class="text-muted small">
           Disable a platform's collector without a code deploy (e.g. while it's unreliable). Disabled platforms are skipped during audits.
         </p>
-        <!-- Debug-only — shows exactly what this component's own bound
-             model contains, so a mismatch against the toggles below proves
-             it's a rendering bug (model correct, checkbox wrong) rather
-             than a data bug (model itself wrong). Remove once diagnosed. -->
-        <p class="text-muted small font-monospace" style="word-break: break-all;">
-          DEBUG settings.platformsEnabled = {{ settings.platformsEnabled | json }}
-        </p>
         <div class="row g-2">
           <div class="col-6 col-md-3">
             <div class="form-check form-switch">
@@ -291,19 +281,16 @@
       <div class="card-body">
         <h2 class="h6 fw-bold mb-3">Re-analysis</h2>
         <p class="text-muted small">
-          Creators must wait this many days between self-triggered re-analyses — a hard floor, even for paid re-analysis. After the first free audits above are used, every re-analysis requires this fee via Razorpay.
-        </p>
-        <p class="text-muted small font-monospace" style="word-break: break-all;">
-          DEBUG settings.reanalysisCooldownDays = {{ settings.reanalysisCooldownDays }} (typeof {{ typeofValue(settings.reanalysisCooldownDays) }}) · settings.reanalysisFeeRupees = {{ settings.reanalysisFeeRupees }} (typeof {{ typeofValue(settings.reanalysisFeeRupees) }})
+          Creators get one free re-check every this many days, counted from their last free check (0 = only the first check is free). A re-check before then costs this fee via Razorpay. Either way, Re-Analyze unlocks only after a change, when "Require a change before re-analysis" is on below.
         </p>
         <div class="row g-3">
           <div class="col-md-6">
-            <label class="form-label small fw-bold">Cooldown (days)</label>
+            <label class="form-label small fw-bold">Free re-check every (days)</label>
             <input type="number" class="form-control" min="0" max="365"
               [(ngModel)]="settings.reanalysisCooldownDays" name="reanalysisCooldownDays">
           </div>
           <div class="col-md-6">
-            <label class="form-label small fw-bold">Price (₹)</label>
+            <label class="form-label small fw-bold">Price for an earlier re-check (₹)</label>
             <input type="number" class="form-control" min="0"
               [(ngModel)]="settings.reanalysisFeeRupees" name="reanalysisFeeRupees">
           </div>
@@ -316,7 +303,7 @@
       <div class="card-body">
         <h2 class="h6 fw-bold mb-3">Sync Latest Profile</h2>
         <p class="text-muted small">
-          Free comparison step gating Re-analysis above — a creator must sync and detect a change before Re-analyze unlocks. Never scores, never charges, never creates audit history.
+          Free comparison step. With "Require a change" on, Re-analyze unlocks only after a profile edit the score reads, or a sync that finds new data on their accounts. Never scores, never charges, never creates audit history.
         </p>
         <div class="row g-2 mb-3">
           <div class="col-6 col-md-4">
@@ -337,7 +324,7 @@
             <div class="form-check form-switch">
               <input class="form-check-input" type="checkbox" id="requireSyncBeforeReanalysis"
                 [(ngModel)]="settings.requireSyncBeforeReanalysis" name="requireSyncBeforeReanalysis">
-              <label class="form-check-label" for="requireSyncBeforeReanalysis">Require sync before re-analysis</label>
+              <label class="form-check-label" for="requireSyncBeforeReanalysis">Require a change before re-analysis</label>
             </div>
           </div>
         </div>
