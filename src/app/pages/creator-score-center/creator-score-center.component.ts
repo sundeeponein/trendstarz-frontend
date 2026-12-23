@@ -12,6 +12,7 @@ import {
 } from '../../services/collaboration-score-api.service';
 import { CollaborationScoreUiUtilsService, ScoreConfidence } from '../../services/collaboration-score-ui-utils.service';
 import { CollaborationScoreCardComponent } from '../../shared/collaboration-score/collaboration-score-card.component';
+import { CreatorInsightsComponent } from '../../shared/collaboration-score/creator-insights.component';
 import { ToastService } from '../../shared/toast/toast.service';
 
 export type PlatformStatus = 'Connected' | 'Not Connected' | 'Coming Soon';
@@ -35,7 +36,7 @@ export interface PlatformStatusRow {
 @Component({
   selector: 'app-creator-score-center',
   standalone: true,
-  imports: [CommonModule, CollaborationScoreCardComponent],
+  imports: [CommonModule, CollaborationScoreCardComponent, CreatorInsightsComponent],
   templateUrl: './creator-score-center.component.html',
   styleUrls: ['./creator-score-center.component.scss'],
 })

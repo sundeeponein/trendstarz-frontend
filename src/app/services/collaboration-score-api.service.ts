@@ -43,6 +43,27 @@ export interface PlatformSource {
   ownershipVerified?: boolean;
 }
 
+export interface CreatorInsightPlatform {
+  platform: "instagram" | "facebook" | "youtube";
+  status: "ok" | "unavailable";
+  reason: string;
+  checkedAt: string | null;
+  followers: number | null;
+  followerChange: { change: number; since: string } | null;
+  avgReachPerPost: number | null;
+  postsMeasured: number;
+  reach30d: number | null;
+  views30d: number | null;
+  /** YouTube only: videos published in the last 30 days. */
+  recentUploads?: number | null;
+  bestPost: { kind: string; postedAt: string | null; reach: number; permalink: string | null; title?: string } | null;
+}
+
+export interface CreatorInsights {
+  enabled: boolean;
+  platforms: CreatorInsightPlatform[];
+}
+
 export interface CollaborationAudit {
   userId: string;
   userType: "Influencer" | "Brand" | "Photographer";
@@ -413,6 +434,13 @@ export class CollaborationScoreApiService {
   }
 
   /** Which platforms would still give this account a free score on connecting (once per platform per account). */
+  /** The creator's own weekly Meta insights (reach, views, follower change). Self only. */
+  getMyInsights(): Observable<CreatorInsights> {
+    return this.http
+      .get<CreatorInsights>(`${this.apiUrl}/audit/my-insights`)
+      .pipe(map((res) => unwrap<CreatorInsights>(res)));
+  }
+
   getFreeConnectScore(): Observable<{ instagram: boolean; facebook: boolean }> {
     return this.http
       .get<{ instagram: boolean; facebook: boolean }>(`${this.apiUrl}/audit/free-connect-score`)

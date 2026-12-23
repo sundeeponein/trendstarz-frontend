@@ -26,6 +26,7 @@ describe('CreatorScoreCenterComponent', () => {
       'getPlatformFlags',
       'getSyncStatus',
       'syncLatestProfile',
+      'getMyInsights',
     ]);
     sessionSpy = jasmine.createSpyObj<SessionService>('SessionService', ['getUser']);
     configSpy = jasmine.createSpyObj<ConfigService>('ConfigService', [
@@ -42,6 +43,7 @@ describe('CreatorScoreCenterComponent', () => {
 
     apiSpy.getAudit.and.returnValue(of(null as any));
     apiSpy.getAuditHistory.and.returnValue(of({ history: [] }));
+    apiSpy.getMyInsights.and.returnValue(of({ enabled: true, platforms: [] }));
     apiSpy.getConnections.and.returnValue(of({ instagram: null, facebook: null }));
     apiSpy.getPlatformFlags.and.returnValue(
       of({ platformsEnabled: { instagram: true, youtube: true, facebook: true, linkedin: true }, connectAvailable: { instagram: true, facebook: true } }),
