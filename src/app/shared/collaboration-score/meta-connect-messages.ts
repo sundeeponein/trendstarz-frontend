@@ -4,7 +4,7 @@ const MESSAGES: Record<string, string> = {
   expired: 'That took too long. Please press Connect again.',
   no_page: 'No Facebook Page was shared. Please connect again and select your Page when Facebook asks.',
   no_instagram:
-    'This is a personal Instagram account. In Instagram settings, switch it to a Business or Creator account (free), then connect again.',
+    'We couldn\'t find an Instagram Business or Creator account linked to the Facebook Page you shared. In Instagram, switch to a Business or Creator account (free) and link it to your Facebook Page, then connect again and select that Page.',
   account_mismatch:
     'The account you connected is not the one on your TrendStarZ profile. Correct the username on your profile, or select the right account, then connect again.',
   choose_account: 'We found more than one account. Add the username to your TrendStarZ profile first, then connect again.',
@@ -16,11 +16,13 @@ export function metaConnectErrorMessage(code: string): string {
     : 'Could not connect that account. Please try again.';
 }
 
-/** After a disconnect: say so when our access still has to be removed there too (Instagram offers no way for us to do it). */
+/**
+ * After a disconnect. Both connect through one Facebook login: when our access is still there
+ * (Meta failed, or Facebook was disconnected while Instagram still needs the login), say where it is.
+ */
 export function metaDisconnectMessage(label: string, metaAccessRemoved?: boolean): string {
-  return metaAccessRemoved === false
-    ? `${label} disconnected and its data deleted here. To remove TrendStarZ at ${label} too, open ${
-        label === 'Instagram' ? 'Instagram → Settings → Website permissions → Apps and websites' : 'Facebook → Settings → Business integrations'
-      }.`
-    : `${label} disconnected.`;
+  if (metaAccessRemoved !== false) return `${label} disconnected.`;
+  return label === 'Facebook'
+    ? 'Facebook disconnected and its data deleted here. TrendStarz stays in Facebook → Settings → Business integrations while your Instagram is connected, because Instagram uses the same Facebook login. If Instagram isn\'t connected, you can remove TrendStarz there.'
+    : `${label} disconnected and its data deleted here. To remove TrendStarz at Meta too, open Facebook → Settings → Business integrations.`;
 }

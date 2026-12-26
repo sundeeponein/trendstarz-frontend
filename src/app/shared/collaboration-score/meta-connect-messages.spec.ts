@@ -9,7 +9,8 @@ describe('Meta connect messages', () => {
   it('says where to remove us when our access is still listed there', () => {
     expect(metaDisconnectMessage('Instagram', true)).toBe('Instagram disconnected.');
     expect(metaDisconnectMessage('Instagram')).toBe('Instagram disconnected.');
-    expect(metaDisconnectMessage('Instagram', false)).toContain('Apps and websites');
+    expect(metaDisconnectMessage('Instagram', false)).toContain('Facebook → Settings → Business integrations');
+    expect(metaDisconnectMessage('Facebook', false)).toContain('same Facebook login');
     expect(metaDisconnectMessage('Facebook', false)).toContain('Business integrations');
   });
 });

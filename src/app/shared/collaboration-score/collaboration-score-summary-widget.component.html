@@ -54,6 +54,6 @@
       {{ connecting === p ? 'Opening…' : connectLabel(p) }}
     </button>
   </div>
-  <p class="cssw-connect-note" *ngIf="connectOffer.includes('instagram')">Instagram must be a Professional account (Creator or Business). You can switch for free in Instagram settings.</p>
+  <p class="cssw-connect-note" *ngIf="connectOffer.includes('instagram')">Instagram must be a Professional account (Creator or Business, free to switch) linked to your Facebook Page. You connect it by logging in with Facebook.</p>
   <p class="cssw-connect-error" *ngIf="connectFailed" role="alert">Couldn't start the connection. Please try again.</p>
 </div>
