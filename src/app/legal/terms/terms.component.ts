@@ -1,11 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
+import { RouterLink } from '@angular/router';
 import { LegalPageWrapperComponent } from '../legal-page-wrapper.component';
 
 @Component({
   selector: 'app-terms',
   standalone: true,
-  imports: [LegalPageWrapperComponent],
+  imports: [LegalPageWrapperComponent, RouterLink],
   templateUrl: './terms.component.html',
   styleUrls: []
 })

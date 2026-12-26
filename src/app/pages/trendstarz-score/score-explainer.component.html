@@ -1,0 +1,120 @@
+<div class="sx-switch" role="group" aria-label="Choose who this is for">
+  <button type="button" [class.active]="view === 'creators'" [attr.aria-pressed]="view === 'creators'" (click)="view = 'creators'">For creators</button>
+  <button type="button" [class.active]="view === 'brands'" [attr.aria-pressed]="view === 'brands'" (click)="view = 'brands'">For brands</button>
+</div>
+
+<!-- Both views stay in the page (hidden), so search engines read both. -->
+<div class="sx-view" id="sx-creators" [hidden]="view !== 'creators'">
+  <h2>See what moves your score</h2>
+  <p class="sx-lead">
+    Change this example to see the score and tips update.
+    <ng-container *ngIf="aiInUse === false">TrendScore uses fixed rules, not AI.</ng-container>
+    <ng-container *ngIf="aiInUse">Your score always comes from fixed rules, and free checks never use AI. A paid re-check can also include an AI review of your bio and YouTube titles, as advice only: it doesn't change your score.</ng-container>
+  </p>
+
+  <div class="sx-calc" *ngIf="result as r">
+    <div class="sx-form">
+      <div class="sx-switch sx-switch--small" role="group" aria-label="Platform">
+        <button *ngFor="let p of platforms" type="button" [class.active]="form.platform === p" [attr.aria-pressed]="form.platform === p" (click)="form.platform = p">{{ p }}</button>
+      </div>
+      <label for="sx-audience">{{ form.platform === 'YouTube' ? 'Views on a typical video' : 'Followers' }}</label>
+      <input id="sx-audience" class="form-control" type="number" min="0" inputmode="numeric" [(ngModel)]="form.audience" />
+      <label for="sx-interactions">Likes and comments on a typical {{ form.platform === 'YouTube' ? 'video' : 'post' }}</label>
+      <input id="sx-interactions" class="form-control" type="number" min="0" inputmode="numeric" [(ngModel)]="form.interactions" />
+      <label for="sx-rhythm">How you post</label>
+      <select id="sx-rhythm" class="form-select" [(ngModel)]="form.rhythm">
+        <option *ngFor="let o of rhythms" [ngValue]="o.value">{{ o.label }}</option>
+      </select>
+      <label for="sx-completion">Profile completed</label>
+      <select id="sx-completion" class="form-select" [(ngModel)]="form.completion">
+        <option *ngFor="let c of completions" [ngValue]="c">{{ c }}%</option>
+      </select>
+      <fieldset>
+        <legend>Your profile has</legend>
+        <label class="sx-check"><input type="checkbox" [(ngModel)]="form.photo" /> A clear photo</label>
+        <label class="sx-check"><input type="checkbox" [(ngModel)]="form.bio" /> A bio of 80 characters or more</label>
+        <label class="sx-check"><input type="checkbox" [(ngModel)]="form.categories" /> Categories</label>
+        <label class="sx-check"><input type="checkbox" [(ngModel)]="form.prices" /> Prices</label>
+        <label class="sx-check"><input type="checkbox" [(ngModel)]="form.approved" /> Email and mobile verified, and profile approved</label>
+      </fieldset>
+    </div>
+    <div class="sx-result">
+      <div aria-live="polite">
+        <p class="sx-total">{{ r.total }}<small>/100</small></p>
+        <p class="sx-level">{{ levelLabel(r.total) }}</p>
+      </div>
+      <div class="sx-part" *ngFor="let part of r.parts">
+        <span>{{ part.label }}</span><strong>{{ part.value }}</strong>
+        <span class="sx-track"><span [style.width.%]="part.value"></span></span>
+      </div>
+      <p class="sx-rate">Engagement rate: {{ r.ratePercent }}% of {{ form.platform === 'YouTube' ? 'views' : 'followers' }}</p>
+      <h3>Tips this profile would get</h3>
+      <ul>
+        <li *ngFor="let tip of r.tips">{{ tip }}</li>
+        <li *ngIf="!r.tips.length">Nothing urgent. Keep posting regularly.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="sx-note">Example only, for one platform. If you use several, we combine them and give more weight to the ones with better data.</p>
+
+  <div class="sx-cols">
+    <div>
+      <h3>Where your tips come from</h3>
+      <p>Each tip is linked to a part of your score that is low.</p>
+      <dl class="sx-tips">
+        <div *ngFor="let t of tipRules"><dt>{{ t.part }}</dt><dd>{{ t.tip }}</dd></div>
+      </dl>
+    </div>
+    <div>
+      <h3>What happens when you connect</h3>
+      <ul>
+        <li>You sign in on Facebook's own page, for Instagram too (it must be a Business or Creator account linked to your Facebook Page). We never see your password.</li>
+        <li>We read your username, follower count, and the likes, comment counts and dates of recent posts.</li>
+        <li>We don't read your private messages or the text of comments.</li>
+        <li>Your Instagram and Facebook data is not sent to an AI provider.</li>
+        <li>When you disconnect, the data we read is deleted.</li>
+      </ul>
+      <h3>Before you connect</h3>
+      <ul>
+        <li>Instagram must be a Business or Creator account. Switching is free.</li>
+        <li>Facebook needs a Page, not a personal profile.</li>
+        <li>If you only type in your average likes and comments, Content Quality can reach 50 at most, because we can't check them.</li>
+      </ul>
+      <p class="sx-note" *ngIf="connectComingSoon">{{ connectComingSoon }}</p>
+    </div>
+  </div>
+</div>
+
+<div class="sx-view" id="sx-brands" [hidden]="view !== 'brands'">
+  <h2>Compare creators on more than followers</h2>
+  <p class="sx-lead">
+    TrendScore shows how complete, active and campaign-ready a creator's profile is. Every creator is scored with the same
+    fixed rules. AI never changes a score, and paying us does not raise one.
+  </p>
+  <p class="sx-lead">Use it to shortlist creators. Then open the profile to check whether the style, audience and price suit your campaign.</p>
+  <div class="sx-cards">
+    <article>
+      <h3>What you can see</h3>
+      <ul>
+        <li>The overall score, on the creator's profile page when you're logged in</li>
+        <li>Campaign Ready and TrendStarz Recommended badges, also in Search</li>
+      </ul>
+      <p>The score for each part, the tips and the figures read from connected accounts are private to the creator and TrendStarz.</p>
+    </article>
+    <article>
+      <h3>What it doesn't tell you</h3>
+      <ul>
+        <li>How many sales or views your campaign will get</li>
+        <li>Whether every follower is genuine</li>
+        <li>Whether the creator's style suits your brand</li>
+      </ul>
+      <p>No score can promise results. Figures typed in by a creator count for less than figures read from a connected account.</p>
+    </article>
+    <article>
+      <h3>Find creators by score</h3>
+      <p>In Search, choose a TrendScore level or sort by "TrendScore: High to Low". Add a category and location to narrow the list.</p>
+      <p>A missing or low score doesn't always mean a poor creator. They may be new, or may not have connected their accounts yet.</p>
+      <a class="sx-link" routerLink="/search" [queryParams]="{ tab: 'influencers', view: 'trendscore' }">Find creators by TrendScore</a>
+    </article>
+  </div>
+</div>
