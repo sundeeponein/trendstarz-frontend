@@ -38,6 +38,13 @@ describe('CreatorInsightsComponent', () => {
     expect(el.textContent).toContain('allow insights when asked');
   });
 
+  it('hides a best post that reached no one', () => {
+    const el = render({ enabled: true, platforms: [{ platform: 'facebook', status: 'ok', reason: '', checkedAt: '2026-12-27T10:00:00Z', followers: 448, followerChange: null, avgReachPerPost: 0, postsMeasured: 12, reach30d: 0, views30d: 0, bestPost: { kind: 'POST', postedAt: '2026-09-12T10:00:00Z', reach: 0, permalink: 'https://facebook.com/p/1' } }] });
+    const text = el.textContent || '';
+    expect(text).toContain('Facebook Page');
+    expect(text).not.toContain('Best recent post');
+  });
+
   it('shows the YouTube section from the public channel', () => {
     const el = render({ enabled: true, platforms: [{ platform: 'youtube', status: 'ok', reason: '', checkedAt: '2026-12-25T16:30:00Z', followers: 25000, followerChange: null, avgReachPerPost: 5000, postsMeasured: 9, reach30d: null, views30d: null, recentUploads: 3, bestPost: { kind: 'VIDEO', postedAt: '2026-12-20T10:00:00Z', reach: 9000, permalink: 'https://www.youtube.com/watch?v=a', title: 'My best video' } }] });
     const text = el.textContent || '';

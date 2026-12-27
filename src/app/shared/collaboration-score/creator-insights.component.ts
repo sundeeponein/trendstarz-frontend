@@ -72,7 +72,7 @@ import { CollaborationScoreApiService, CreatorInsightPlatform } from '../../serv
               <small *ngIf="!p.followerChange && p.followers != null">Change shows after next week's update</small>
             </dd>
           </div>
-          <div *ngIf="p.bestPost as b">
+          <div *ngIf="p.bestPost && p.bestPost.reach > 0 ? p.bestPost : null as b">
             <dt>Best recent post</dt>
             <dd>{{ kindLabel(b.kind) }}<ng-container *ngIf="b.postedAt">, {{ dateLabel(b.postedAt) }}</ng-container> · {{ fmt(b.reach) }} people reached
               <a *ngIf="b.permalink" [href]="b.permalink" target="_blank" rel="noopener noreferrer">View</a></dd>
