@@ -6,7 +6,7 @@ import { CollaborationScoreApiService, RateRange, RateRangeTable, SocialConnecti
 import { TierInfoService } from '../components/tier-info-modal/tier-info.service';
 import { ToastService } from '../toast/toast.service';
 import { buildSocialProfileUrl, normalizeSocialHandle, socialHandleExample, validateSocialHandle } from '../social-handle.util';
-import { tierOptionsWithCurrent } from '../tiers.constants';
+import { normalizeTierLabel, tierForFollowers, tierOptionsWithCurrent } from '../tiers.constants';
 import { MINIMUM_RATE_RUPEES, isBelowMinimumRate } from '../rates.util';
 import { YoutubeCheck } from '../youtube-check.util';
 import { YoutubeCheckNoteComponent } from '../youtube-check-note.component';
@@ -198,6 +198,20 @@ export class SocialPlatformFieldComponent implements OnInit {
     return tierOptionsWithCurrent(this.tiers, this.form?.tier);
   }
 
+  /** Tier matching the connected account's verified followers, when it differs from the chosen one. */
+  get suggestedTier(): string | null {
+    if (this.readonly || this.connection?.followersCount == null) return null;
+    const tier = tierForFollowers(this.connection.followersCount);
+    return tier && normalizeTierLabel(this.form?.tier || '') !== tier ? tier : null;
+  }
+
+  useSuggestedTier(): void {
+    const tier = this.suggestedTier;
+    if (!tier || !this.form) return;
+    this.form.tier = tier;
+    this.onFieldChange();
+  }
+
   getTierOptionLabel(tier: any): string {
     const name = String(tier?.name || '').trim();
     const range = String(tier?.desc || '').trim();
@@ -215,7 +229,7 @@ export class SocialPlatformFieldComponent implements OnInit {
   }
 
   /**
-   * The tier the range follows: the tier TrendStarZ checked for a YouTube
+   * The tier the range follows: the tier TrendStarz checked for a YouTube
    * channel (so a 27-subscriber channel marked "Macro" isn't told celebrity
    * rates), otherwise the tier currently selected in the dropdown — it updates
    * as soon as the dropdown changes, before saving.
@@ -268,7 +282,7 @@ export class SocialPlatformFieldComponent implements OnInit {
     return saved === undefined || price > saved;
   }
 
-  /** "Brands will see it after TrendStarZ approves it; until then they see ₹50." */
+  /** "Brands will see it after TrendStarz approves it; until then they see ₹50." */
   approvalNote(contentTypeName: string): string {
     const range = this.approvalRangeFor(contentTypeName);
     if (!range) return '';
@@ -276,7 +290,7 @@ export class SocialPlatformFieldComponent implements OnInit {
     const until = saved === undefined
       ? 'until then this rate stays hidden'
       : `until then they see ₹${saved.toLocaleString('en-IN')}`;
-    return `Above the usual range for ${this.approvalTier || 'Starter'} (${this.rangeText(range)}). Brands will see it after TrendStarZ approves it; ${until}.`;
+    return `Above the usual range for ${this.approvalTier || 'Starter'} (${this.rangeText(range)}). Brands will see it after TrendStarz approves it; ${until}.`;
   }
 
   /** The approval tier differs from the one shown (e.g. a Macro tier not verified yet). */

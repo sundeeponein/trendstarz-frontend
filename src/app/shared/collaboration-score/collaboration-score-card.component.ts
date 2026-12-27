@@ -88,13 +88,14 @@ export class CollaborationScoreCardComponent implements OnInit, OnChanges {
       this.toast.success(`${connectedPlatform === 'instagram' ? 'Instagram' : 'Facebook'} connected.`);
       this.clearConnectQueryParams();
     } else if (connectError) {
-      this.toast.error(metaConnectErrorMessage(connectError));
+      const params = this.route.snapshot.queryParamMap;
+      this.toast.error(metaConnectErrorMessage(connectError, { found: params.get('found'), expected: params.get('expected') }));
       this.clearConnectQueryParams();
     }
   }
 
   private clearConnectQueryParams(): void {
-    this.router.navigate([], { queryParams: { connected: null, connectError: null }, queryParamsHandling: 'merge' });
+    this.router.navigate([], { queryParams: { connected: null, connectError: null, found: null, expected: null }, queryParamsHandling: 'merge' });
   }
 
   // HttpClient is configured with withFetch() (app.config.ts) — fetch()

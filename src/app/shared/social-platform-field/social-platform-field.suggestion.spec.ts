@@ -52,7 +52,7 @@ describe('SocialPlatformFieldComponent — usual rate range hint (2026-11-15)', 
     component.form.contentTypes['Reel'].price = 10000;
     expect(component.needsApproval('Reel')).toBeTrue();
     expect(component.approvalNote('Reel')).toBe(
-      'Above the usual range for Starter (₹50–₹150). Brands will see it after TrendStarZ approves it; until then they see ₹50.',
+      'Above the usual range for Starter (₹50–₹150). Brands will see it after TrendStarz approves it; until then they see ₹50.',
     );
     // A new rate (nothing saved) stays hidden meanwhile.
     component.savedRates = {};
@@ -68,5 +68,17 @@ describe('SocialPlatformFieldComponent — usual rate range hint (2026-11-15)', 
     expect(component.needsApproval('Reel')).toBeFalse();
     component.rateRanges = null;
     expect(component.rateRangeFor('Reel')).toBeNull();
+  });
+  it('suggests the tier of a connected account\'s verified followers, and applies it on request', () => {
+    component.form.tier = 'Micro (1,001-10,000)';
+    expect(component.suggestedTier).toBeNull(); // nothing connected
+    component.connection = { handle: 'DearChef', followersCount: 448 } as any;
+    expect(component.suggestedTier).toBe('Nano');
+    component.useSuggestedTier();
+    expect(component.form.tier).toBe('Nano');
+    expect(component.suggestedTier).toBeNull(); // already matches
+    component.form.tier = 'Micro';
+    component.readonly = true;
+    expect(component.suggestedTier).toBeNull();
   });
 });

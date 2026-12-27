@@ -83,11 +83,15 @@ import { CollaborationScoreApiService, CreatorInsightPlatform } from '../../serv
   `,
   styles: [`
     :host { display: block; }
-    .ci-card { background: #fff; border: 1px solid #eee; border-radius: 16px; padding: 18px 20px; margin-bottom: 16px; }
+    .ci-card { background: #fff; color: #0b1220; border: 1px solid #eee; border-radius: 16px; padding: 18px 20px; margin-bottom: 16px; }
     .ci-title { font-size: 1.05rem; font-weight: 800; margin: 0 0 4px; color: #0b1220; }
     .ci-sub { font-size: 0.82rem; color: rgba(11,18,32,.62); margin: 0 0 12px; }
     .ci-platform + .ci-platform { border-top: 1px solid #f1f1f1; margin-top: 12px; padding-top: 12px; }
-    .ci-platform-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .ci-platform-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: #0b1220; }
+    .ci-platform-head strong { color: #0b1220; }
+    .ci-platform-head .bi-youtube { color: #ff0000; }
+    .ci-platform-head .bi-instagram { color: #e1306c; }
+    .ci-platform-head .bi-facebook { color: #1877f2; }
     .ci-source { font-size: 0.75rem; color: rgba(11,18,32,.55); }
     .ci-updated { margin-left: auto; font-size: 0.75rem; color: rgba(11,18,32,.55); }
     .ci-note { font-size: 0.84rem; color: rgba(11,18,32,.7); margin: 8px 0 0; }

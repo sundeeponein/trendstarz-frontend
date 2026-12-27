@@ -88,3 +88,15 @@ export function tierWithRange(tier: string): string {
   const range = TIER_DESC_MAP[name.toLowerCase()];
   return range ? `${name} (${range} followers)` : name;
 }
+
+/** The tier a verified follower count falls in, by the ranges in TIER_DESC_MAP (null when unknown). */
+export function tierForFollowers(followers: number | null | undefined): string | null {
+  const n = Number(followers);
+  if (followers == null || !Number.isFinite(n) || n < 0) return null;
+  if (n <= 100) return 'Starter';
+  if (n <= 1_000) return 'Nano';
+  if (n <= 10_000) return 'Micro';
+  if (n <= 100_000) return 'Mid-Tier';
+  if (n <= 1_000_000) return 'Macro';
+  return 'Mega / Celebrity';
+}

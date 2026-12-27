@@ -169,3 +169,21 @@ $muted: rgba(11, 18, 32, 0.62);
   .cssw-score-badge { width: 52px; height: 52px; font-size: 1.1rem; }
   .cssw-cta, .cssw-link { width: 100%; justify-content: center; }
 }
+
+.cssw-connect-help {
+  margin-top: 6px;
+  font-size: 0.8rem;
+  color: $muted;
+
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  ol {
+    margin: 6px 0 0;
+    padding-left: 18px;
+  }
+
+  li + li { margin-top: 3px; }
+}

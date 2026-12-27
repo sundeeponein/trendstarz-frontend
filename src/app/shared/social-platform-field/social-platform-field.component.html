@@ -74,6 +74,11 @@
           <option value="" disabled>Select tier</option>
           <option *ngFor="let t of tierOptions" [value]="t.name">{{ getTierOptionLabel(t) }}</option>
         </select>
+        <div class="spf-tier-suggestion" *ngIf="suggestedTier as tier" role="status">
+          <i class="bi bi-lightbulb" aria-hidden="true"></i>
+          Suggested: <strong>{{ tier }}</strong>, based on {{ connection?.followersCount | number }} verified followers.
+          <button type="button" class="btn btn-link btn-sm p-0 align-baseline" (click)="useSuggestedTier()">Use this tier</button>
+        </div>
         <app-youtube-check-note [check]="youtubeCheck"></app-youtube-check-note>
         <small class="text-muted d-block mt-1">Followers/Subscribers range</small>
       </div>
@@ -91,7 +96,7 @@
             <small class="rate-min-hint" *ngIf="isBelowMinimumRate(form.contentTypes[ct.name].price)">Minimum ₹{{ minimumRate }}</small>
             <span class="price-suggestion" *ngIf="!readonly && form.contentTypes[ct.name].selected && rateRangeFor(ct.name) as range">
               <i class="bi bi-lightbulb"></i> Usual range for {{ rangeFromCheckedTier ? 'your checked tier (' + rangeTierName + ')' : 'your tier' }}: {{ rangeText(range) }}
-              <span *ngIf="approvalTierDiffers && approvalRangeFor(ct.name)?.max as approvalTop">· Until TrendStarZ verifies this tier, rates above ₹{{ approvalTop | number:'1.0-0' }} need approval</span>
+              <span *ngIf="approvalTierDiffers && approvalRangeFor(ct.name)?.max as approvalTop">· Until TrendStarz verifies this tier, rates above ₹{{ approvalTop | number:'1.0-0' }} need approval</span>
             </span>
             <small class="price-suggestion__above" *ngIf="!readonly && form.contentTypes[ct.name].selected && needsApproval(ct.name)">{{ approvalNote(ct.name) }}</small>
           </div>

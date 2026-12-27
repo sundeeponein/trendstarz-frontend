@@ -101,7 +101,8 @@ describe('CollaborationScoreSummaryWidgetComponent', () => {
       const box: HTMLElement = fixture.nativeElement.querySelector('.cssw-connect');
       expect(box.textContent).toContain('Get your real TrendScore, free');
       expect(box.textContent).toContain('Your first score after connecting is free.');
-      expect(box.textContent).toContain('Professional account');
+      expect(box.textContent).toContain("personal Instagram accounts can't be connected");
+      expect(box.textContent).toContain('How to get ready');
       const labels = Array.from(box.querySelectorAll('.cssw-connect-btn')).map((b) => b.textContent!.trim());
       expect(labels).toEqual(['Connect Instagram', 'Connect Facebook Page']);
       http.verify();
@@ -115,8 +116,8 @@ describe('CollaborationScoreSummaryWidgetComponent', () => {
       fixture.detectChanges();
       const box: HTMLElement = fixture.nativeElement.querySelector('.cssw-connect');
       expect(box.textContent).toContain('Make your TrendScore more accurate');
-      expect(box.textContent).not.toContain('free');
-      expect(box.textContent).not.toContain('Professional account');
+      expect(box.textContent).not.toContain('TrendScore, free');
+      expect(box.textContent).not.toContain('first score after connecting is free');
       expect(box.querySelectorAll('.cssw-connect-btn').length).toBe(1);
       http.verify();
     });
