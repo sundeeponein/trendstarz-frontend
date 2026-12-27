@@ -186,3 +186,42 @@
   font-weight: 700;
   opacity: 0.7;
 }
+
+// Audit history as a table (2026-12-27 redesign)
+.csc-history-table { padding: 0; overflow: hidden; }
+
+.csc-history-head,
+.csc-history-row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 120px 140px 32px;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 1.1rem;
+}
+
+.csc-history-head {
+  background: #eef3ff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #5f6b84;
+}
+
+.csc-history-row {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid #eef0f4;
+  background: #fff;
+  text-align: left;
+  color: #161a26;
+
+  &:hover { background: #fafbfd; }
+}
+
+.csc-history-row-title { font-weight: 600; }
+
+@media (max-width: 575.98px) {
+  .csc-history-head { display: none; }
+
+  .csc-history-row { grid-template-columns: 52px minmax(0, 1fr) auto 24px; }
+  .csc-history-row > span:nth-child(3) { display: none; }
+}

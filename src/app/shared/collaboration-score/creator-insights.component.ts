@@ -14,13 +14,32 @@ import { CollaborationScoreApiService, CreatorInsightPlatform } from '../../serv
   imports: [CommonModule],
   template: `
     <div class="ci-card" *ngIf="platforms.length">
-      <h2 class="ci-title">Your insights</h2>
-      <p class="ci-sub">Only you can see these. They're updated every Friday night, and when you connect or press Sync. They don't change your TrendScore.</p>
+      <div class="ci-top">
+        <div>
+          <h2 class="ci-title">Your insights</h2>
+          <p class="ci-sub">Only you can see these. They're updated every Friday night, and when you connect or press Sync. They don't change your TrendScore.</p>
+        </div>
+        <div class="ci-tabs" role="tablist" aria-label="Platform" *ngIf="platforms.length > 1">
+          <button
+            type="button"
+            role="tab"
+            class="ci-tab"
+            *ngFor="let p of platforms"
+            [class.ci-tab--active]="p.platform === activePlatform"
+            [attr.aria-selected]="p.platform === activePlatform"
+            (click)="activePlatform = p.platform"
+          >
+            <i class="bi" [ngClass]="icon(p)" aria-hidden="true"></i> {{ name(p) }}
+          </button>
+        </div>
+      </div>
 
-      <div class="ci-platform" *ngFor="let p of platforms">
+      <div class="ci-platform" *ngFor="let p of shownPlatforms" role="tabpanel">
         <div class="ci-platform-head">
-          <i class="bi" [ngClass]="icon(p)" aria-hidden="true"></i>
-          <strong>{{ name(p) }}</strong>
+          <ng-container *ngIf="platforms.length <= 1">
+            <i class="bi" [ngClass]="icon(p)" aria-hidden="true"></i>
+            <strong>{{ name(p) }}</strong>
+          </ng-container>
           <span class="ci-source" *ngIf="p.platform === 'youtube'">from your public channel</span>
           <span class="ci-updated" *ngIf="p.checkedAt">Updated {{ dateLabel(p.checkedAt) }}</span>
         </div>
@@ -86,6 +105,11 @@ import { CollaborationScoreApiService, CreatorInsightPlatform } from '../../serv
     .ci-card { background: #fff; color: #0b1220; border: 1px solid #eee; border-radius: 16px; padding: 18px 20px; margin-bottom: 16px; }
     .ci-title { font-size: 1.05rem; font-weight: 800; margin: 0 0 4px; color: #0b1220; }
     .ci-sub { font-size: 0.82rem; color: rgba(11,18,32,.62); margin: 0 0 12px; }
+    .ci-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    .ci-tabs { display: inline-flex; gap: 4px; background: #f3f5fa; border: 1px solid #e7eaf0; border-radius: 10px; padding: 3px; overflow-x: auto; max-width: 100%; }
+    .ci-tab { border: 0; background: transparent; border-radius: 8px; padding: 6px 12px; font-size: 0.82rem; font-weight: 600; color: #5f6b84; white-space: nowrap; }
+    .ci-tab--active { background: #161a26; color: #fff; }
+    .ci-tab--active .bi { color: inherit !important; }
     .ci-platform + .ci-platform { border-top: 1px solid #f1f1f1; margin-top: 12px; padding-top: 12px; }
     .ci-platform-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: #0b1220; }
     .ci-platform-head strong { color: #0b1220; }
@@ -104,6 +128,14 @@ import { CollaborationScoreApiService, CreatorInsightPlatform } from '../../serv
 })
 export class CreatorInsightsComponent implements OnInit {
   platforms: CreatorInsightPlatform[] = [];
+  activePlatform: string | null = null;
+
+  /** With tabs, only the chosen platform; a single platform shows on its own. */
+  get shownPlatforms(): CreatorInsightPlatform[] {
+    if (this.platforms.length <= 1) return this.platforms;
+    const active = this.platforms.find((p) => p.platform === this.activePlatform);
+    return [active || this.platforms[0]];
+  }
 
   constructor(
     private api: CollaborationScoreApiService,
@@ -116,6 +148,7 @@ export class CreatorInsightsComponent implements OnInit {
     this.api.getMyInsights().subscribe({
       next: (res) => {
         this.platforms = res?.enabled ? res.platforms || [] : [];
+        this.activePlatform = this.platforms[0]?.platform ?? null;
         this.cd.markForCheck();
         this.cd.detectChanges();
       },

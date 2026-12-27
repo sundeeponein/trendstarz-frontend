@@ -105,4 +105,48 @@ describe('CollaborationScoreCardComponent — connections passthrough', () => {
 
     expect(apiSpy.getConnections).toHaveBeenCalled();
   });
+  describe('breakdown and next step', () => {
+    const audit = (extra: any = {}) => ({
+      userId: 'u1',
+      collaborationScore: 47,
+      profileCompletenessScore: 85,
+      contentQualityScore: 28,
+      postingConsistencyScore: 19,
+      professionalBrandingScore: 78,
+      campaignReadinessScore: 40,
+      platformsCollected: [{ platform: 'Instagram', confidence: 95 }],
+      ...extra,
+    });
+
+    it('rounds points, sorts each group by points to gain, and attaches the steps for each part', () => {
+      const c = TestBed.createComponent(CollaborationScoreCardComponent).componentInstance;
+      c.audit = audit({ nextSteps: [{ part: 'postingConsistency', actions: ['YouTube: your last post was 90 days ago.'] }] }) as any;
+      const platform = c.breakdownRows('Platform');
+      expect(platform.map((r) => r.label)).toEqual(['Content Quality', 'Posting Consistency']);
+      expect(platform[0]).toEqual(jasmine.objectContaining({ earned: 7, possible: 18, actions: [] }));
+      expect(platform[1]).toEqual(jasmine.objectContaining({ earned: 4, possible: 16, actions: ['YouTube: your last post was 90 days ago.'] }));
+      expect(c.groupTotal('Profile').earned).toBe(36);
+      // The biggest gain with something to do.
+      expect(c.nextStep?.label).toBe('Posting Consistency');
+    });
+
+    it('falls back to a general line per part for scores made before per-part steps', () => {
+      const c = TestBed.createComponent(CollaborationScoreCardComponent).componentInstance;
+      c.audit = audit() as any;
+      expect(c.breakdownRows('Profile')[0]).toEqual(
+        jasmine.objectContaining({ label: 'Campaign Readiness', possible: 12, actions: [jasmine.stringMatching(/^Complete what campaigns need/)] }),
+      );
+      expect(c.nextStep?.label).toBe('Content Quality');
+      expect(c.isProfilePart('campaignReadiness')).toBeTrue();
+      expect(c.isProfilePart('contentQuality')).toBeFalse();
+    });
+
+    it('offers Connect only for a platform that can be connected and is not', () => {
+      const c = TestBed.createComponent(CollaborationScoreCardComponent).componentInstance;
+      expect(c.connectTargetFor('Connect Facebook so we can measure your real engagement.')).toBe('facebook');
+      c.connections = { instagram: null, facebook: { handle: 'x' } as any };
+      expect(c.connectTargetFor('Connect Facebook so we can measure your real engagement.')).toBeNull();
+      expect(c.connectTargetFor('Add a clear profile photo of yourself.')).toBeNull();
+    });
+  });
 });

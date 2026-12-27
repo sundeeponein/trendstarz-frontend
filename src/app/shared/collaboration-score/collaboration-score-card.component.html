@@ -1,38 +1,45 @@
-<div class="cs-card text-black">
-  <div class="cs-card__header">
-    <div class="cs-card__title">
-      <i class="bi bi-graph-up-arrow"></i>
-      TrendScore
+<div class="sc text-black">
+  <!-- Page header: title on the left, the two actions on the right. -->
+  <header class="sc-head">
+    <div>
+      <p class="sc-eyebrow">Performance insights</p>
+      <h1 class="sc-title">Score Center</h1>
+      <p class="sc-sub">Your TrendScore, connected platforms and audit history in one place.</p>
     </div>
-    <button
-      type="button"
-      class="cs-card__reanalyze"
-      [disabled]="reanalyzeDisabled"
-      [title]="reanalyzeTooltip"
-      (click)="onReAnalyzeClick()"
-    >
-      <i class="bi" [ngClass]="(reAnalyzing || payingForReanalysis) ? 'bi-arrow-repeat cs-spin' : 'bi-arrow-repeat'"></i>
-      {{ reanalyzeLabel }}
-    </button>
-  </div>
+    <div class="sc-actions" *ngIf="!loading && audit">
+      <button
+        type="button"
+        class="sc-btn sc-btn--ghost"
+        [disabled]="syncing"
+        title="Free. Reads your latest posts and checks what changed. Never re-scores and never charges."
+        (click)="onSyncClick()"
+      >
+        <i class="bi bi-arrow-repeat" [class.cs-spin]="syncing" aria-hidden="true"></i>
+        {{ syncing ? 'Syncing…' : 'Sync latest profile' }}
+      </button>
+      <button
+        type="button"
+        class="sc-btn sc-btn--primary"
+        [disabled]="reanalyzeDisabled"
+        [title]="reanalyzeTooltip"
+        (click)="onReAnalyzeClick()"
+      >
+        <i
+          class="bi"
+          [ngClass]="audit.canReanalyze === false ? 'bi-lock-fill' : (reAnalyzing || payingForReanalysis) ? 'bi-arrow-repeat cs-spin' : 'bi-arrow-repeat'"
+          aria-hidden="true"
+        ></i>
+        {{ reanalyzeLabel }}
+      </button>
+    </div>
+  </header>
 
-  <div class="cs-card__cooldown-note" *ngIf="!loading && audit && audit.canReanalyze === false && audit.reanalysisAvailableAt">
-    You can re-analyze again on {{ audit.reanalysisAvailableAt | date:'mediumDate' }}.
+  <div class="sc-notes" *ngIf="!loading && audit">
+    <p class="sc-note sc-note--lock" *ngIf="reanalyzeSyncMessage"><i class="bi bi-lock" aria-hidden="true"></i> {{ reanalyzeSyncMessage }}</p>
+    <p class="sc-note sc-note--ok" *ngIf="reanalyzeChangesDetectedMessage"><i class="bi bi-check2-circle" aria-hidden="true"></i> {{ reanalyzeChangesDetectedMessage }}</p>
+    <p class="sc-note" *ngIf="freeCheckMessage && !reanalyzeSyncMessage">{{ freeCheckMessage }}</p>
+    <p class="sc-note text-danger" *ngIf="paymentError">{{ paymentError }}</p>
   </div>
-
-  <div class="cs-card__cooldown-note" *ngIf="!loading && freeCheckMessage">
-    {{ freeCheckMessage }}
-  </div>
-
-  <div class="cs-card__cooldown-note" *ngIf="!loading && reanalyzeSyncMessage">
-    {{ reanalyzeSyncMessage }}
-  </div>
-
-  <div class="cs-card__cooldown-note" *ngIf="!loading && reanalyzeChangesDetectedMessage">
-    {{ reanalyzeChangesDetectedMessage }}
-  </div>
-
-  <div class="cs-card__payment-error text-danger" *ngIf="paymentError">{{ paymentError }}</div>
 
   <div class="cs-card__loading" *ngIf="loading">
     <div class="spinner-border spinner-border-sm text-primary"></div>
@@ -86,50 +93,78 @@
   </div>
 
   <ng-container *ngIf="!loading && audit">
-    <div class="cs-card__main">
-      <div class="cs-card__main-left">
-        <app-score-ring [score]="audit.collaborationScore" [sizePx]="96"></app-score-ring>
-
-        <div class="cs-card__main-body">
-          <div class="cs-card__pills">
-            <span class="badge rounded-pill" [ngClass]="ui.scoreTierClass(audit.collaborationScore)">
-              {{ ui.scoreTierLabel(audit.collaborationScore) | uppercase }}
-            </span>
-            <span class="badge rounded-pill" [ngClass]="ui.campaignReadinessClass(audit.campaignReadiness)">
-              <i class="bi bi-patch-check-fill" aria-hidden="true"></i>
-              Campaign Ready: {{ audit.campaignReadiness === 'Campaign Ready' ? 'YES' : 'NO' }}
-            </span>
-            <span class="badge rounded-pill badge--recommended" *ngIf="audit.trendstarzRecommended">
-              <i class="bi bi-award-fill"></i> TrendStarz Recommended
-            </span>
-          </div>
-
-          <h2 class="cs-card__heading">TrendScore</h2>
-          <p class="cs-card__copy" *ngIf="audit.profileCompletenessScore != null">
-            Your profile completion is at <strong>{{ audit.profileCompletenessScore }}%</strong>.
-            <ng-container *ngIf="pointsToRecommended != null"> Need +{{ pointsToRecommended }} points to reach TrendStarz Recommended.</ng-container>
-            <ng-container *ngIf="audit.trendstarzRecommended"> You've reached TrendStarz Recommended status.</ng-container>
-          </p>
-
-          <div class="cs-card__status-row">
-            <div class="cs-card__status-item">
-              <span class="cs-card__status-label">Status</span>
-              <strong [ngClass]="verified ? 'text-success' : 'text-muted'">
-                {{ verified ? 'Verified' : 'Not Verified' }}
-                <span *ngIf="verified" aria-hidden="true">●</span>
-              </strong>
+    <!-- Score + next step, beside score confidence -->
+    <div class="sc-top">
+      <section class="sc-panel sc-score" aria-label="Your TrendScore">
+        <div class="sc-score__main">
+          <app-score-ring [score]="audit.collaborationScore" [sizePx]="112"></app-score-ring>
+          <div class="sc-score__body">
+            <div class="cs-card__pills">
+              <span class="badge rounded-pill" [ngClass]="ui.scoreTierClass(audit.collaborationScore)">
+                {{ ui.scoreTierLabel(audit.collaborationScore) | uppercase }}
+              </span>
+              <span class="badge rounded-pill" [ngClass]="ui.campaignReadinessClass(audit.campaignReadiness)">
+                <i class="bi bi-patch-check-fill" aria-hidden="true"></i>
+                Campaign Ready: {{ audit.campaignReadiness === 'Campaign Ready' ? 'YES' : 'NO' }}
+              </span>
+              <span class="badge rounded-pill badge--recommended" *ngIf="audit.trendstarzRecommended">
+                <i class="bi bi-award-fill" aria-hidden="true"></i> TrendStarz Recommended
+              </span>
             </div>
-            <div class="cs-card__status-item" *ngIf="lastAnalysisDateTime">
-              <span class="cs-card__status-label">Last Analysis</span>
-              <strong>{{ lastAnalysisDateTime }}</strong>
-            </div>
+            <h2 class="sc-score__title">Your TrendScore</h2>
+            <p class="sc-score__copy">
+              <ng-container *ngIf="pointsToRecommended != null">
+                You need <strong class="sc-accent">+{{ pointsToRecommended }} points</strong> to reach TrendStarz Recommended ({{ audit.trendstarzRecommendedMinScore }}).
+              </ng-container>
+              <ng-container *ngIf="audit.trendstarzRecommended">You've reached TrendStarz Recommended.</ng-container>
+              <ng-container *ngIf="audit.profileCompletenessScore != null"> Profile completion: <strong>{{ audit.profileCompletenessScore }}%</strong>.</ng-container>
+            </p>
+            <dl class="sc-meta">
+              <div>
+                <dt>Status</dt>
+                <dd [class.text-success]="verified">{{ verified ? 'Verified' : 'Not verified' }}</dd>
+              </div>
+              <div *ngIf="lastAnalysisDateTime">
+                <dt>Last analysis</dt>
+                <dd>{{ lastAnalysisDateTime }}</dd>
+              </div>
+              <div *ngIf="nextFreeCheckLabel">
+                <dt>Next free check</dt>
+                <dd>{{ nextFreeCheckLabel }}</dd>
+              </div>
+            </dl>
           </div>
         </div>
-      </div>
 
-      <div class="cs-card__confidence" *ngIf="scoreConfidence">
-        <div class="cs-card__confidence-header">
-          <span class="cs-card__status-label">Confidence</span>
+        <div class="sc-next" *ngIf="nextStep as step">
+          <i class="bi bi-graph-up-arrow sc-next__icon" aria-hidden="true"></i>
+          <div class="sc-next__body">
+            <p class="sc-next__label">Your next step · <strong>+{{ step.possible }} points possible</strong> in {{ step.label }}</p>
+            <p class="sc-next__text">{{ step.actions[0] }}</p>
+          </div>
+          <button
+            type="button"
+            class="sc-btn sc-btn--small"
+            *ngIf="connectTargetFor(step.actions[0]) as target"
+            [disabled]="!!connectingPlatform"
+            (click)="connectPlatform(target)"
+          >
+            {{ connectingPlatform === target ? 'Opening…' : 'Connect' }}
+          </button>
+          <button
+            type="button"
+            class="sc-btn sc-btn--small"
+            *ngIf="!connectTargetFor(step.actions[0]) && isProfilePart(step.part)"
+            (click)="goToProfile()"
+          >
+            Edit profile <i class="bi bi-arrow-right" aria-hidden="true"></i>
+          </button>
+        </div>
+      </section>
+
+      <aside class="sc-panel sc-confidence" *ngIf="scoreConfidence" aria-label="Score confidence">
+        <div class="sc-panel__head">
+          <h2 class="sc-h3">Score confidence</h2>
           <span
             class="badge rounded-pill"
             [ngClass]="{
@@ -141,40 +176,23 @@
             {{ scoreConfidence.level | uppercase }}
           </span>
         </div>
-        <ul class="cs-card__confidence-list">
+        <p class="sc-muted small">{{ confidenceHint }}</p>
+        <ul class="sc-checks">
           <li *ngFor="let item of scoreConfidence.basedOn" [class.met]="item.met">
-            <i class="bi" [ngClass]="item.met ? 'bi-check-circle-fill' : 'bi-dash-circle'" aria-hidden="true"></i>
+            <i class="bi" [ngClass]="item.met ? 'bi-check-circle-fill' : 'bi-circle'" aria-hidden="true"></i>
             {{ item.met ? item.label : item.absentLabel }}
           </li>
         </ul>
-      </div>
+        <!-- How this score was made: always the standard rules; a paid re-check
+             may add an AI review, which is advice only and never changes the number. -->
+        <p class="cs-card__method sc-muted small mb-0">
+          <i class="bi" [ngClass]="audit.scoringMethod === 'standard+ai' ? 'bi-stars' : 'bi-shield-check'" aria-hidden="true"></i>
+          {{ audit.scoringMethod === 'standard+ai' ? 'Standard score + AI review. The AI review is advice only and does not change your score.' : 'Standard score: calculated with fixed rules, no AI.' }}
+        </p>
+      </aside>
     </div>
 
-    <div class="cs-card__row-2col">
-      <div class="cs-card__pricing-dark" *ngIf="audit.pricingSuggestion.reelPrice != null" hidden>
-        <div class="cs-card__pricing-dark-title">Suggested Pricing</div>
-        <div class="cs-card__pricing-dark-row"><span>Reel</span><strong>₹{{ audit.pricingSuggestion.reelPrice.toLocaleString('en-IN') }}</strong></div>
-        <div class="cs-card__pricing-dark-row"><span>Story</span><strong>₹{{ audit.pricingSuggestion.storyPrice?.toLocaleString('en-IN') }}</strong></div>
-        <div class="cs-card__pricing-dark-row"><span>Video</span><strong>₹{{ audit.pricingSuggestion.videoPrice?.toLocaleString('en-IN') }}</strong></div>
-      </div>
-
-      <div class="cs-card__improvement" *ngIf="audit.improvements?.length">
-        <div class="cs-card__improvement-icon"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i></div>
-        <div>
-          <div class="cs-card__improvement-title">Top Improvement</div>
-          <p class="mb-0">{{ audit.improvements?.[0] }}</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- How this score was made: always the standard rules; a paid re-check
-         may add an AI review, which is advice only and never changes the number. -->
-    <p class="cs-card__method text-muted small mb-2">
-      <i class="bi" [ngClass]="audit.scoringMethod === 'standard+ai' ? 'bi-stars' : 'bi-check2-circle'" aria-hidden="true"></i>
-      {{ audit.scoringMethod === 'standard+ai' ? 'Standard score + AI review. The AI review is advice only and does not change your score.' : 'Standard score: calculated with fixed rules, no AI.' }}
-    </p>
-
-    <div class="cs-card__ai-review" *ngIf="audit.scoringMethod === 'standard+ai' && audit.aiAnalysis as ai">
+    <div class="sc-panel cs-card__ai-review" *ngIf="audit.scoringMethod === 'standard+ai' && audit.aiAnalysis as ai">
       <div class="cs-card__improvement-title">AI review</div>
       <ul class="mb-0 small" *ngIf="ai.strengths?.length || ai.improvements?.length || ai.visualBrandingNotes">
         <li *ngFor="let s of ai.strengths">{{ s }}</li>
@@ -183,122 +201,118 @@
       </ul>
     </div>
 
-    <!-- At-a-glance summary: both subtotals + the one thing to fix next, so
-         that's visible without scrolling into the full breakdown below. -->
-    <div class="cs-card__score-summary" *ngIf="hasSubScoreBreakdown">
-      <div class="cs-card__score-summary-item">
-        <span class="cs-card__score-summary-label">TrendStarz Profile</span>
-        <span class="cs-card__score-summary-value">{{ profileScoreSummary.earned }} / {{ profileScoreSummary.max }}</span>
+    <!-- Score breakdown: each part says what it earns, what it could add, and how. -->
+    <section class="sc-section" *ngIf="hasSubScoreBreakdown" aria-labelledby="sc-breakdown-title">
+      <div class="sc-section__head">
+        <div>
+          <h2 class="sc-h2" id="sc-breakdown-title">Score breakdown</h2>
+          <p class="sc-muted">What each part earns now, how many points it could add, and how to get them.</p>
+        </div>
+        <span class="sc-total">Total <strong>{{ audit.collaborationScore }} / 100</strong></span>
       </div>
-      <div class="cs-card__score-summary-item">
-        <span class="cs-card__score-summary-label">Platform Performance</span>
-        <span class="cs-card__score-summary-value">{{ platformScoreSummary.earned }} / {{ platformScoreSummary.max }}</span>
-      </div>
-      <div class="cs-card__score-summary-next" *ngIf="audit.improvements?.length">
-        <i class="bi bi-arrow-right-circle-fill" aria-hidden="true"></i>
-        <span>{{ audit.improvements?.[0] }}</span>
-      </div>
-    </div>
-
-    <div class="cs-card__breakdown" *ngIf="hasSubScoreBreakdown">
-      <div class="cs-card__breakdown-header">
-        <div class="cs-card__breakdown-title">Score Breakdown</div>
-        <span class="text-muted small">Weighted Analysis</span>
-      </div>
-
-      <div class="cs-card__breakdown-group">
-        <div class="cs-card__breakdown-group-title">TrendStarz Profile Score</div>
-        <p class="text-muted small mb-2">Based on your profile — not affected by connected platforms.</p>
-        <div class="cs-card__breakdown-grid">
-          <div class="cs-card__bar-row" *ngFor="let sub of profileSubScores">
-            <div class="cs-card__bar-label">{{ sub.label }} <span class="text-muted">({{ sub.weight }})</span></div>
-            <div class="progress cs-card__progress">
-              <div class="progress-bar" [style.width.%]="sub.value"></div>
+      <div class="sc-break">
+        <div class="sc-panel" *ngFor="let g of breakdownGroups">
+          <div class="sc-panel__head">
+            <h3 class="sc-h3">{{ g.title }}</h3>
+            <span class="sc-group-total">{{ groupTotal(g.key).earned }} / {{ groupTotal(g.key).max }}</span>
+          </div>
+          <p class="sc-muted small">{{ g.sub }}</p>
+          <div class="sc-row" *ngFor="let r of breakdownRows(g.key)">
+            <div class="sc-row__top">
+              <span class="sc-row__label">{{ r.label }} <span class="sc-muted">({{ r.weight }})</span></span>
+              <span class="sc-row__value" [class.sc-muted]="r.noData">{{ r.noData ? 'No platform connected' : r.value + ' / 100' }}</span>
             </div>
-            <div class="cs-card__bar-value">{{ sub.value }}</div>
-            <div class="cs-card__bar-contribution text-muted small">+{{ sub.contribution }} PTS</div>
+            <div class="sc-bar" role="progressbar" [attr.aria-valuenow]="r.value" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="r.label">
+              <div class="sc-bar__fill" [class.sc-bar__fill--low]="r.value < 50" [style.width.%]="r.value"></div>
+            </div>
+            <div class="sc-row__pts">
+              +{{ r.earned }} pts now<ng-container *ngIf="r.possible > 0"> · <strong class="sc-accent">+{{ r.possible }} possible</strong></ng-container>
+            </div>
+            <ul class="sc-row__actions" *ngIf="r.possible > 0 && r.actions.length">
+              <li *ngFor="let a of r.actions">
+                {{ a }}
+                <button
+                  type="button"
+                  class="btn btn-link btn-sm p-0 align-baseline"
+                  *ngIf="connectTargetFor(a) as target"
+                  [disabled]="!!connectingPlatform"
+                  (click)="connectPlatform(target)"
+                >Connect</button>
+              </li>
+            </ul>
           </div>
         </div>
-        <p class="text-muted small mb-0">Profile subtotal: {{ profileScoreSummary.earned }} / {{ profileScoreSummary.max }} pts</p>
       </div>
+    </section>
 
-      <div class="cs-card__breakdown-group">
-        <div class="cs-card__breakdown-group-title">Platform Performance Score</div>
-        <p class="text-muted small mb-2">Based only on your connected social platforms.</p>
-        <div class="cs-card__breakdown-grid">
-          <div class="cs-card__bar-row" *ngFor="let sub of platformSubScores">
-            <div class="cs-card__bar-label">{{ sub.label }} <span class="text-muted">({{ sub.weight }})</span></div>
-            <div class="progress cs-card__progress">
-              <div class="progress-bar" [style.width.%]="sub.value"></div>
-            </div>
-            <div class="cs-card__bar-value" [class.text-muted]="sub.noData" [class.fst-italic]="sub.noData">
-              {{ sub.noData ? 'No platform connected' : sub.value }}
-            </div>
-            <div class="cs-card__bar-contribution text-muted small">+{{ sub.contribution }} PTS</div>
-          </div>
+    <!-- Connected platforms: one card each, with source, quality, sync state and connect. -->
+    <section class="sc-section" *ngIf="platformRows.length" aria-labelledby="sc-platforms-title">
+      <div class="sc-section__head">
+        <div>
+          <h2 class="sc-h2" id="sc-platforms-title">Connected platforms</h2>
+          <p class="sc-muted">Where your figures come from, how each platform scores, and when it was last synced.</p>
         </div>
-        <p class="text-muted small mb-0">Platform subtotal: {{ platformScoreSummary.earned }} / {{ platformScoreSummary.max }} pts</p>
+        <span class="sc-muted small">Sync is free and never re-scores.</span>
       </div>
-
-      <div class="cs-card__bar-row cs-card__bar-row--total">
-        <div class="cs-card__bar-label"><strong>Total</strong></div>
-        <div class="cs-card__bar-value"><strong>{{ subScoresTotal }} → {{ audit.collaborationScore }}</strong></div>
-      </div>
-    </div>
-
-    <div class="cs-card__platforms" *ngIf="audit.platformsCollected?.length">
-      <div class="cs-card__breakdown-title">Platform Status</div>
-      <div class="cs-card__platform-pills">
-        <div class="cs-card__platform-pill" *ngFor="let p of audit.platformsCollected">
-          <i class="bi" [ngClass]="platformIcon(p.platform)" aria-hidden="true"></i>
-          <div class="cs-card__platform-pill-meta">
-            <div class="cs-card__platform-pill-name">{{ p.platform }}</div>
-            <div
-              class="cs-card__platform-pill-status"
-              [ngClass]="p.confidence >= 90 ? 'text-success' : (p.confidence > 0 ? 'text-warning' : 'text-muted')"
+      <div class="sc-platforms">
+        <article class="sc-panel sc-plat" *ngFor="let row of platformRows" [class.sc-plat--soon]="row.status === 'Coming Soon'">
+          <div class="sc-plat__head">
+            <i class="bi sc-plat__icon" [ngClass]="row.icon" aria-hidden="true"></i>
+            <strong>{{ row.platform }}</strong>
+            <span class="sc-badge" [ngClass]="platformBadgeClass(row)">{{ platformBadge(row) }}</span>
+          </div>
+          <ng-container *ngIf="collectedFor(row.platform) as c; else scPlatNoData">
+            <p class="sc-plat__quality" *ngIf="c.miniScore != null">Platform quality <strong>{{ c.miniScore }} / 100</strong></p>
+            <p
+              class="cs-card__platform-source"
+              *ngIf="sourceFor(c.platform) as s"
+              [class.cs-card__platform-source--verified]="sourceVerified(s)"
+              [title]="sourceHint(s)"
             >
-              {{ p.confidence }}% {{ ui.confidenceLabel(p.confidence) }}
-            </div>
-            <div class="cs-card__platform-pill-score text-muted" *ngIf="p.miniScore != null" [title]="'Content Quality + Posting Consistency for ' + p.platform + ' alone — not the full TrendStarz Score.'">
-              Platform Quality: <strong>{{ p.miniScore }}/100</strong>
-            </div>
-            <div class="cs-card__platform-source" *ngIf="sourceFor(p.platform) as s" [class.cs-card__platform-source--verified]="sourceVerified(s)" [title]="sourceHint(s)">
               <i class="bi" [ngClass]="sourceIcon(s)" aria-hidden="true"></i> {{ sourceLabel(s) }}
               <span class="cs-card__platform-source-detail" *ngIf="sourceDetail(s)">· {{ sourceDetail(s) }}</span>
-            </div>
+            </p>
+            <p class="sc-plat__reason">{{ c.confidenceReason }} {{ c.engagementNote }}</p>
+          </ng-container>
+          <ng-template #scPlatNoData>
+            <p class="sc-plat__reason">{{ platformEmptyText(row) }}</p>
+          </ng-template>
+          <div class="sc-plat__foot">
+            <span class="sc-muted small">{{ row.lastSyncedAt ? 'Synced ' + (row.lastSyncedAt | date: 'd MMM') : '' }}</span>
+            <span class="sc-badge sc-badge--soft" *ngIf="row.status === 'Connected' && row.hasChanges !== undefined">
+              {{ row.hasChanges ? 'Changes found' : 'No changes' }}
+            </span>
+            <ng-container *ngIf="isMetaPlatform(row.platform)">
+              <button
+                type="button"
+                class="sc-btn sc-btn--small"
+                *ngIf="!isConnected(row.platform) && canConnect(row.platform)"
+                [disabled]="!!connectingPlatform"
+                (click)="connectPlatform(metaKey(row.platform))"
+              >
+                {{ connectingPlatform === metaKey(row.platform) ? 'Opening…' : 'Connect' }}
+              </button>
+              <button
+                type="button"
+                class="sc-btn sc-btn--small sc-btn--ghost"
+                *ngIf="isConnected(row.platform)"
+                [disabled]="disconnectingPlatform === metaKey(row.platform)"
+                (click)="onDisconnectPlatform(metaKey(row.platform))"
+              >
+                {{ disconnectingPlatform === metaKey(row.platform) ? 'Disconnecting…' : 'Disconnect' }}
+              </button>
+            </ng-container>
+            <button
+              type="button"
+              class="sc-btn sc-btn--small sc-btn--ghost"
+              *ngIf="row.platform === 'YouTube' && row.status !== 'Connected'"
+              (click)="goToProfile()"
+            >
+              Add channel link
+            </button>
           </div>
-          <button
-            type="button"
-            class="btn btn-sm btn-outline-primary cs-card__connect-btn"
-            *ngIf="(p.platform === 'Instagram' || p.platform === 'Facebook') && !isConnected(p.platform) && canConnect(p.platform)"
-            [disabled]="connectingPlatform === p.platform.toLowerCase()"
-            (click)="connectPlatform(p.platform.toLowerCase() === 'instagram' ? 'instagram' : 'facebook')"
-          >
-            {{ connectingPlatform === p.platform.toLowerCase() ? 'Connecting…' : 'Connect' }}
-          </button>
-          <button
-            type="button"
-            class="btn btn-sm btn-outline-secondary cs-card__connect-btn"
-            *ngIf="(p.platform === 'Instagram' || p.platform === 'Facebook') && !isConnected(p.platform) && !canConnect(p.platform)"
-            disabled
-            title="We're finishing verification with Meta — connecting your account will be available soon."
-          >
-            Coming Soon
-          </button>
-          <button
-            type="button"
-            class="btn btn-sm btn-outline-secondary cs-card__connect-btn"
-            *ngIf="(p.platform === 'Instagram' || p.platform === 'Facebook') && isConnected(p.platform)"
-            [disabled]="disconnectingPlatform === p.platform.toLowerCase()"
-            (click)="onDisconnectPlatform(p.platform.toLowerCase() === 'instagram' ? 'instagram' : 'facebook')"
-          >
-            {{ disconnectingPlatform === p.platform.toLowerCase() ? 'Disconnecting…' : 'Disconnect' }}
-          </button>
-        </div>
+        </article>
       </div>
-      <p class="cs-card__platform-reason text-muted" *ngFor="let p of audit.platformsCollected">
-        <span *ngIf="p.confidenceReason"><strong>{{ p.platform }}:</strong> {{ p.confidenceReason }} {{ p.engagementNote }}</span>
-      </p>
-    </div>
+    </section>
   </ng-container>
 </div>

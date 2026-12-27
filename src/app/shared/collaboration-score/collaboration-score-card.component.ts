@@ -6,8 +6,10 @@ import {
   CollaborationAudit,
   CollaborationAuditHistoryEntry,
   CollaborationScoreApiService,
+  ScorePartKey,
   SocialConnections,
 } from '../../services/collaboration-score-api.service';
+import { SessionService } from '../../core/session.service';
 import { CollaborationScoreUiUtilsService, ScoreConfidence, SubScoreRow } from '../../services/collaboration-score-ui-utils.service';
 import { ToastService } from '../toast/toast.service';
 import { AnalyticsService } from '../../core/analytics.service';
@@ -15,6 +17,44 @@ import { ScoreRingComponent } from './score-ring.component';
 import { metaConnectErrorMessage, metaDisconnectMessage } from './meta-connect-messages';
 import { PlatformSource } from '../../services/collaboration-score-api.service';
 import { platformSourceChecked, platformSourceFollowers, platformSourceHint, platformSourceIcon, platformSourceLabel, platformSourceVerified } from './platform-source.util';
+
+/** One platform as the Connected Platforms cards show it (built by the Score Center page). */
+export interface ScorePlatformRow {
+  platform: string;
+  icon: string;
+  status: 'Connected' | 'Not Connected' | 'Coming Soon';
+  lastSyncedAt?: string | null;
+  hasChanges?: boolean;
+}
+
+/** A breakdown row with what it earns now, what it could add, and what to do. */
+export interface BreakdownRow {
+  label: string;
+  part: ScorePartKey;
+  weight: string;
+  value: number;
+  earned: number;
+  possible: number;
+  noData: boolean;
+  actions: string[];
+}
+
+const PART_BY_LABEL: Record<string, ScorePartKey> = {
+  'Profile Completeness': 'profileCompleteness',
+  'Content Quality': 'contentQuality',
+  'Posting Consistency': 'postingConsistency',
+  'Professional Branding': 'professionalBranding',
+  'Campaign Readiness': 'campaignReadiness',
+};
+
+/** Older scores have no per-part steps: a general line per part instead. */
+const FALLBACK_ACTION: Record<ScorePartKey, string> = {
+  profileCompleteness: 'Fill in the missing details on your profile.',
+  contentQuality: 'Post content that earns more likes and comments.',
+  postingConsistency: 'Post on a steady schedule, at least once a week.',
+  professionalBranding: 'Complete your photo, bio, categories and rates.',
+  campaignReadiness: 'Complete what campaigns need: verified mobile, payout details and rates.',
+};
 
 @Component({
   selector: 'app-collaboration-score-card',
@@ -41,6 +81,11 @@ export class CollaborationScoreCardComponent implements OnInit, OnChanges {
   @Output() reAnalyze = new EventEmitter<void>();
   /** Emitted after a paid re-analysis completes — parent should replace its audit state with this. */
   @Output() auditRefreshed = new EventEmitter<CollaborationAudit>();
+  /** The page's platform rows (connection + sync state), shown as the Connected Platforms cards. */
+  @Input() platformRows: ScorePlatformRow[] = [];
+  @Input() syncing = false;
+  /** Free Sync, owned by the page. */
+  @Output() sync = new EventEmitter<void>();
 
   history: CollaborationAuditHistoryEntry[] = [];
   payingForReanalysis = false;
@@ -67,6 +112,7 @@ export class CollaborationScoreCardComponent implements OnInit, OnChanges {
     private readonly analytics: AnalyticsService,
     private readonly ngZone: NgZone,
     private readonly cdr: ChangeDetectorRef,
+    private readonly session: SessionService,
     @Inject(PLATFORM_ID) private readonly platformId: object,
   ) {}
 
@@ -338,6 +384,126 @@ export class CollaborationScoreCardComponent implements OnInit, OnChanges {
   sourceVerified(s: PlatformSource): boolean { return platformSourceVerified(s); }
   sourceDetail(s: PlatformSource): string {
     return [platformSourceFollowers(s), platformSourceChecked(s)].filter(Boolean).join(' · ');
+  }
+
+  // ── Redesigned layout helpers ─────────────────────────────────────────
+
+  readonly breakdownGroups: Array<{ key: 'Profile' | 'Platform'; title: string; sub: string }> = [
+    { key: 'Profile', title: 'TrendStarz profile', sub: 'Based on your profile. Not affected by connected platforms.' },
+    { key: 'Platform', title: 'Platform performance', sub: 'Based only on your connected social platforms.' },
+  ];
+
+  isProfilePart(part: ScorePartKey): boolean {
+    return part === 'profileCompleteness' || part === 'professionalBranding' || part === 'campaignReadiness';
+  }
+
+  /** The card's badge: how verified the scored data is, else the connection state. */
+  platformBadge(row: ScorePlatformRow): string {
+    const c = this.collectedFor(row.platform);
+    if (c && row.status !== 'Coming Soon') return `${c.confidence}% ${this.ui.confidenceLabel(c.confidence)}`;
+    if (row.platform === 'YouTube' && row.status === 'Not Connected') return 'No link';
+    return row.status;
+  }
+
+  platformBadgeClass(row: ScorePlatformRow): string {
+    const c = this.collectedFor(row.platform);
+    if (row.status === 'Coming Soon') return 'sc-badge--soon';
+    if (c && c.confidence >= 90) return 'sc-badge--ok';
+    if (c && c.confidence > 0) return 'sc-badge--beta';
+    return 'sc-badge--off';
+  }
+
+  platformEmptyText(row: ScorePlatformRow): string {
+    if (row.status === 'Coming Soon') {
+      return row.platform === 'LinkedIn'
+        ? 'LinkedIn analytics are on the way.'
+        : "We're finishing verification with Meta. Connecting will be available soon.";
+    }
+    if (row.status === 'Connected') return 'Included from your next score.';
+    if (row.platform === 'YouTube') return 'Add your YouTube channel link to your profile to include it.';
+    return `Connect ${row.platform} to measure your real engagement and posting.`;
+  }
+
+  /** Rows of one group, biggest possible gain first, each with what to do. */
+  breakdownRows(group: 'Profile' | 'Platform'): BreakdownRow[] {
+    const steps = this.audit?.nextSteps;
+    return this.subScores
+      .filter((s) => s.group === group)
+      .map((s) => {
+        const part = PART_BY_LABEL[s.label];
+        const weight = parseFloat(s.weight) || 0;
+        const possible = Math.round(((100 - s.value) * weight) / 100);
+        const fromRules = steps?.find((x) => x.part === part)?.actions || [];
+        // Scores made before per-part steps existed have none at all: a general line instead.
+        const actions = fromRules.length ? fromRules : !steps?.length && !s.noData && possible > 0 ? [FALLBACK_ACTION[part]] : [];
+        return { label: s.label, part, weight: s.weight, value: s.value, earned: Math.round(s.contribution), possible, noData: !!s.noData, actions };
+      })
+      .sort((a, b) => b.possible - a.possible);
+  }
+
+  groupTotal(group: 'Profile' | 'Platform'): { earned: number; max: number } {
+    const s = this.ui.subScoreGroupSummary(this.subScores, group);
+    return { earned: Math.round(s.earned), max: Math.round(s.max) };
+  }
+
+  /** The single most valuable thing to do now: the largest gain that has an action. */
+  get nextStep(): BreakdownRow | null {
+    const rows = [...this.breakdownRows('Profile'), ...this.breakdownRows('Platform')]
+      .filter((r) => r.possible > 0 && r.actions.length)
+      .sort((a, b) => b.possible - a.possible);
+    return rows[0] || null;
+  }
+
+  /** Which platform a "Connect …" action names, if any. */
+  connectTargetFor(action: string): 'instagram' | 'facebook' | null {
+    const m = /^Connect (Instagram|Facebook)\b/.exec(action || '');
+    if (!m) return null;
+    const p = m[1].toLowerCase() as 'instagram' | 'facebook';
+    return !this.isConnected(p) && this.canConnect(p) ? p : null;
+  }
+
+  /** Where the creator fixes profile-side items. */
+  get profileEditLink(): string {
+    const role = String(this.session.getUser()?.role || '').toLowerCase();
+    return role === 'photographer' ? '/photographer-profile' : '/influencer-profile';
+  }
+
+  goToProfile(): void {
+    this.router.navigate([this.profileEditLink]);
+  }
+
+  /** What would make the score's data more trustworthy, in one line. */
+  get confidenceHint(): string {
+    const c = this.scoreConfidence;
+    if (!c) return '';
+    if (c.level === 'High') return 'Your score is based on verified data from your accounts.';
+    const missing = (['instagram', 'facebook'] as const).filter((p) => !this.isConnected(p) && this.canConnect(p));
+    if (missing.length) return `Connect ${missing.map((p) => (p === 'instagram' ? 'Instagram' : 'Facebook')).join(' or ')} to base your score on verified data.`;
+    return 'More recent posts on your accounts make your score more reliable.';
+  }
+
+  /** Audit data for one platform card (null when that platform wasn't scored). */
+  collectedFor(platform: string) {
+    return this.audit?.platformsCollected?.find((p) => p.platform.toLowerCase() === platform.toLowerCase()) ?? null;
+  }
+
+  isMetaPlatform(platform: string): platform is 'Instagram' | 'Facebook' {
+    return platform === 'Instagram' || platform === 'Facebook';
+  }
+
+  metaKey(platform: string): 'instagram' | 'facebook' {
+    return platform.toLowerCase() === 'facebook' ? 'facebook' : 'instagram';
+  }
+
+  get nextFreeCheckLabel(): string {
+    if (!this.audit) return '';
+    if (this.audit.reanalysisFree === true) return 'Available now';
+    if (!this.audit.nextFreeCheckAt) return '';
+    return new Date(this.audit.nextFreeCheckAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  onSyncClick(): void {
+    if (!this.syncing) this.sync.emit();
   }
 
   platformIcon(platform: string): string {

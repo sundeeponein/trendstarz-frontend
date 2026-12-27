@@ -52,8 +52,10 @@ export class CreatorScoreCenterComponent implements OnInit {
   // Only the current audit shows by default — a long history list buried the
   // one thing a creator actually opens this page to see. Toggled by a button
   // below the list, only rendered when there's more than one entry to reveal.
+  readonly historyPreviewCount = 4;
+
   get visibleHistory(): CollaborationAuditHistoryEntry[] {
-    return this.showFullAuditHistory ? this.history : this.history.slice(0, 1);
+    return this.showFullAuditHistory ? this.history : this.history.slice(0, this.historyPreviewCount);
   }
 
   platformStatus: PlatformStatusRow[] = [];

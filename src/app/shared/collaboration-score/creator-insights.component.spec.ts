@@ -61,4 +61,12 @@ describe('CreatorInsightsComponent', () => {
   it('renders nothing when there is nothing to show or the feature is off', () => {
     expect(render({ enabled: false, platforms: [{ platform: 'instagram', status: 'ok' }] }).textContent?.trim()).toBe('');
   });
+  it('shows one platform at a time behind tabs when there are several', () => {
+    const base = { status: 'ok', reason: '', checkedAt: null, followerChange: null, avgReachPerPost: 10, postsMeasured: 3, reach30d: null, views30d: null, bestPost: null };
+    const el = render({ enabled: true, platforms: [{ ...base, platform: 'youtube', followers: 28 }, { ...base, platform: 'facebook', followers: 448 }] });
+    const tabs = Array.from(el.querySelectorAll<HTMLButtonElement>('.ci-tab'));
+    expect(tabs.map((t) => t.textContent!.trim())).toEqual(['YouTube', 'Facebook Page']);
+    expect(el.querySelectorAll('.ci-platform').length).toBe(1);
+    expect(el.textContent).toContain('28');
+  });
 });

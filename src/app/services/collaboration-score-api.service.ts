@@ -64,6 +64,8 @@ export interface CreatorInsights {
   platforms: CreatorInsightPlatform[];
 }
 
+export type ScorePartKey = 'profileCompleteness' | 'contentQuality' | 'postingConsistency' | 'professionalBranding' | 'campaignReadiness';
+
 export interface CollaborationAudit {
   userId: string;
   userType: "Influencer" | "Brand" | "Photographer";
@@ -86,6 +88,8 @@ export interface CollaborationAudit {
   strengths?: string[];
   improvements?: string[];
   recommendations?: string[];
+  /** Owner-only: per part of the score, what to do to raise it (fixed rules). */
+  nextSteps?: Array<{ part: ScorePartKey; actions: string[] }>;
   aiUsed?: boolean;
   status?: "completed" | "failed" | "pending";
   createdAt: string;
