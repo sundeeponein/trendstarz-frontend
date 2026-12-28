@@ -1,0 +1,30 @@
+<section class="campaign-types" aria-labelledby="campaign-types-title">
+  <h2 id="campaign-types-title">Campaign types</h2>
+  <div class="ct-section" *ngFor="let section of sections">
+    <h3>{{ section.title }}</h3>
+    <div class="ct-table" role="table" [attr.aria-label]="section.title">
+      <div class="ct-row ct-head" role="row">
+        <span role="columnheader">Type</span>
+        <span role="columnheader">Free</span>
+        <span role="columnheader">Premium</span>
+      </div>
+      <div class="ct-row" role="row" *ngFor="let row of section.rows">
+        <span role="cell" class="ct-type">
+          <strong>{{ row.label }}</strong>
+          <small *ngIf="row.hint">{{ row.hint }}</small>
+        </span>
+        <span role="cell" class="ct-free" [class.ct-no]="!row.freeAllowed">
+          <span class="ct-label">Free: </span>
+          <i class="bi" [ngClass]="row.freeAllowed ? 'bi-check-lg' : 'bi-lock'" aria-hidden="true"></i>
+          {{ row.free }}
+        </span>
+        <span role="cell" class="ct-pro">
+          <span class="ct-label">Premium: </span>
+          <i class="bi bi-check-lg" aria-hidden="true"></i>
+          {{ row.premium }}
+        </span>
+      </div>
+    </div>
+  </div>
+  <p class="ct-note" *ngIf="note">{{ note }}</p>
+</section>

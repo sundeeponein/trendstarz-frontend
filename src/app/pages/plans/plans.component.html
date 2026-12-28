@@ -1,0 +1,79 @@
+<main class="plans-page">
+  <header class="plans-hero">
+    <h1>Plans for brands and creators</h1>
+    <p>Start free. Upgrade to Premium when you need more campaigns, barter and location visits, and full contact access.</p>
+    <div class="plans-roles" role="tablist" aria-label="Plans for">
+      <button type="button" role="tab" *ngFor="let r of roles"
+              [attr.aria-selected]="role === r.key" [class.active]="role === r.key"
+              (click)="selectRole(r.key)">{{ r.label }}</button>
+    </div>
+  </header>
+
+  <div class="plans-loading" *ngIf="loading">Loading plans…</div>
+
+  <ng-container *ngIf="!loading">
+    <div class="plans-grid">
+      <!-- Free -->
+      <section class="plan-card" aria-label="Free plan">
+        <div class="plan-kicker">Free</div>
+        <div class="plan-price"><strong>₹0</strong><span>forever</span></div>
+        <ul class="plan-features">
+          <li *ngFor="let f of freeFeatures" [class.off]="!f.value">
+            <i class="bi" [ngClass]="f.value ? 'bi-check-lg' : 'bi-x-lg'" aria-hidden="true"></i>{{ f.label }}
+          </li>
+        </ul>
+        <dl class="plan-limits" *ngIf="freeLimits.length">
+          <div *ngFor="let l of freeLimits"><dt>{{ l.label }}</dt><dd>{{ l.value === -1 ? 'Unlimited' : l.value }}</dd></div>
+        </dl>
+        <a *ngIf="!isLoggedIn" class="plan-btn plan-btn--outline" [routerLink]="registerRoute">Get started free</a>
+      </section>
+
+      <!-- Premium -->
+      <section class="plan-card plan-card--pro" aria-label="Premium plan" *ngIf="premiumPlan as pro">
+        <div class="plan-offer" *ngIf="price && (price.discountPercent > 0 || price.bonusMonths > 0)">
+          <span *ngIf="price.discountPercent > 0">{{ price.discountPercent }}% off</span>
+          <span *ngIf="price.bonusMonths > 0">Pay {{ price.baseMonths }}, get {{ price.baseMonths + price.bonusMonths }} months</span>
+          <span *ngIf="price.endsLabel">· till {{ price.endsLabel }}</span>
+        </div>
+        <div class="plan-kicker plan-kicker--pro">{{ premiumTitle }}</div>
+        <div class="plan-durations" role="tablist" aria-label="Billing period">
+          <button type="button" role="tab" *ngFor="let d of durations"
+                  [attr.aria-selected]="duration === d.key" [class.active]="duration === d.key"
+                  (click)="duration = d.key">{{ d.label }}</button>
+        </div>
+        <div class="plan-price" *ngIf="price">
+          <s *ngIf="price.price < price.standard">₹{{ price.standard | number }}</s>
+          <strong>₹{{ price.price | number }}</strong><span>/ {{ price.period }}</span>
+        </div>
+        <ul class="plan-features">
+          <li *ngFor="let f of pro.features" [class.off]="!f.value">
+            <i class="bi" [ngClass]="f.value ? 'bi-check-lg' : 'bi-x-lg'" aria-hidden="true"></i>{{ f.label }}
+          </li>
+        </ul>
+        <dl class="plan-limits" *ngIf="premiumLimits.length">
+          <div *ngFor="let l of premiumLimits"><dt>{{ l.label }}</dt><dd>{{ l.value === -1 ? 'Unlimited' : l.value }}</dd></div>
+        </dl>
+        <a *ngIf="!isLoggedIn" class="plan-btn" [routerLink]="registerRoute">Get started free</a>
+        <a *ngIf="canUpgradeHere" class="plan-btn" routerLink="/upgrade-premium">Upgrade</a>
+        <p class="plan-terms">No auto-renew; you choose whether to renew. Renews at the offer price running then, or the standard price.</p>
+        <p class="plan-terms" *ngIf="role === 'influencer'">Trendstarz Creator Membership provides access to the creator campaign platform and eligibility for relevant brand campaign opportunities. Campaign invitations and selection depend on brand requirements, creator suitability and campaign availability. Membership does not guarantee paid campaigns, campaign selection or earnings. Trendstarz commission applies to paid campaigns.</p>
+      </section>
+    </div>
+
+    <app-campaign-types-table
+      [role]="role"
+      [freeLimits]="freeLimitsRaw"
+      [premiumLimits]="premiumPlan?.limits"></app-campaign-types-table>
+
+  </ng-container>
+
+  <div class="plans-faq">
+  <app-faq-accordion
+    [items]="faqs"
+    heading="Campaign types: questions"
+    [showSchema]="false"
+    schemaId="plans-faq"
+    [ctaHeading]="''"
+    [ctaButtons]="[]"></app-faq-accordion>
+  </div>
+</main>

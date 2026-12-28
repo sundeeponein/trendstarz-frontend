@@ -270,6 +270,10 @@ export class App implements OnInit {
         title: 'Search Influencers & Brands | TrendStarz',
         description: 'Discover influencers and brands on TrendStarz by category, platform, and audience fit.',
       },
+      '/plans': {
+        title: 'Plans for Brands & Creators | TrendStarz',
+        description: 'Compare TrendStarz Free and Premium: campaign types (paid, product, barter, location visit), limits and fees for brands, influencers and photographers.',
+      },
       '/faqs': {
         title: 'Frequently Asked Questions | TrendStarz',
         description: 'Search answers about TrendStarz accounts, campaigns, payments, and future features.',

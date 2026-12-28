@@ -26,6 +26,18 @@ export const TRENDSTARZ_FAQ_ITEMS: FaqAccordionItem[] = [
     answer: 'TrendStarz connects you, tracks the shipping or visit date, and tracks the post link the creator submits (with the host review and no-show rules). The product itself (its quality and delivery) or the visit, and the content the creator posts, are between the host and the creator — TrendStarz isn\'t responsible for them.'
   },
   {
+    question: 'What campaign types are there?',
+    answer: 'Four. Paid: the host pays the creator through TrendStarz. Product + Paid: the host sends a product and also pays a cash amount through TrendStarz. Barter (product only): the host sends a product in exchange for a post, with no cash. Location visit: the creator visits the host\'s store, café or venue, and the visit completes the campaign. TrendStarz charges a commission only on cash paid through it; barter and location visits have no campaign fee for now.'
+  },
+  {
+    question: 'Can Free brands run barter or location campaigns?',
+    answer: 'No. On the Free plan a brand can run paid campaigns. Product + Paid, barter and location-visit campaigns need Premium, which also allows more campaigns each month, with a limit on how many of them can be barter or location. The current limits for each plan are shown on the Premium page.'
+  },
+  {
+    question: 'Can Free creators accept barter or location invites?',
+    answer: 'Yes. Every creator, on Free or Premium, can accept paid, Product + Paid, barter and location invites. What changes is how many invites you can receive each month: Premium creators can receive more. The monthly limit covers all campaign types together, and an invite you accept but don\'t post for still uses that month\'s slot.'
+  },
+  {
     question: 'How do brands use TrendStarz?',
     answer: 'Brands can post campaigns, discover creators, review profiles, and connect with influencers for promotions.'
   },

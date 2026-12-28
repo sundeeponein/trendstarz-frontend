@@ -353,6 +353,9 @@ export class ConfigService {
     influencerRecipientFeePercent?: number;
     photographerRecipientFeePercent?: number;
     brandRecipientFeePercent?: number;
+    /** Fixed barter / location fee in rupees; 0 = off. */
+    barterPlatformFee?: number;
+    locationPlatformFee?: number;
     gstPercent?: number;
     paymentUpiId?: string;
     submissionApprovalWaitHours?: number;
@@ -393,6 +396,8 @@ export class ConfigService {
           influencerRecipientFeePercent: typeof data?.influencerRecipientFeePercent === 'number' ? data.influencerRecipientFeePercent : undefined,
           photographerRecipientFeePercent: typeof data?.photographerRecipientFeePercent === 'number' ? data.photographerRecipientFeePercent : undefined,
           brandRecipientFeePercent: typeof data?.brandRecipientFeePercent === 'number' ? data.brandRecipientFeePercent : undefined,
+          barterPlatformFee: typeof data?.barterPlatformFee === 'number' ? data.barterPlatformFee : undefined,
+          locationPlatformFee: typeof data?.locationPlatformFee === 'number' ? data.locationPlatformFee : undefined,
           gstPercent: typeof data?.gstPercent === 'number' ? data.gstPercent : undefined,
           paymentUpiId: data?.paymentUpiId || 'trendstarzin@kotak',
           submissionApprovalWaitHours: typeof data?.submissionApprovalWaitHours === 'number' ? data.submissionApprovalWaitHours : 24,

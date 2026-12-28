@@ -109,6 +109,13 @@
       </div>
     </div>
 
+    <!-- Campaign types: who can send and accept each type (from the live plan limits) -->
+    <app-campaign-types-table
+      [role]="selectedRole"
+      [freeLimits]="freePlan?.limits?.length ? freePlan!.limits : freeCapabilityLimits"
+      [premiumLimits]="displayPaidPlan?.limits"
+      [note]="campaignFeeNote"></app-campaign-types-table>
+
     <div *ngIf="upgradeError" class="upgrade-error">{{ upgradeError }}</div>
 
     <div class="upgrade-actions plan-actions">

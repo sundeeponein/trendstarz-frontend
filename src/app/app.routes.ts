@@ -12,6 +12,7 @@ export const routes: Routes = [
 			{ path: '', loadComponent: () => import('./pages/welcome/welcome.component').then(m => m.WelcomeComponent) },
 			{ path: 'welcome', loadComponent: () => import('./pages/welcome/welcome.component').then(m => m.WelcomeComponent) },
 			{ path: 'search', canActivate: [nonAdminSearchGuard], loadComponent: () => import('./pages/search/search.component').then(m => m.SearchComponent) },
+			{ path: 'plans', loadComponent: () => import('./pages/plans/plans.component').then(m => m.PlansComponent) },
 			{ path: 'faqs', loadComponent: () => import('./pages/faqs/faqs.component').then(m => m.FaqsComponent) },
 			{ path: 'why-trendstarz', loadComponent: () => import('./pages/why-trendstarz/why-trendstarz.component').then(m => m.WhyTrendstarzComponent) },
 			{ path: 'trendstarz-score', loadComponent: () => import('./pages/trendstarz-score/trendstarz-score.component').then(m => m.TrendstarzScoreComponent) },

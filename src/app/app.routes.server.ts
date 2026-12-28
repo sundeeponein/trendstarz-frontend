@@ -16,6 +16,7 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'features/influencers', renderMode: RenderMode.Prerender },
   { path: 'features/brands', renderMode: RenderMode.Prerender },
   { path: 'features/photographers', renderMode: RenderMode.Prerender },
+  { path: 'plans', renderMode: RenderMode.Client },
   { path: 'how-it-works', renderMode: RenderMode.Prerender },
   { path: 'how-it-works/influencers', renderMode: RenderMode.Prerender },
   { path: 'how-it-works/brands', renderMode: RenderMode.Prerender },

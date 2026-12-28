@@ -25,6 +25,8 @@ import { MonetizationApiService } from '../../services/monetization-api.service'
 import { ConfigService } from '../../shared/config.service';
 import { matchesFounderOfferAudience } from '../../shared/founder-offer/founder-offer.util';
 import { paymentAmountRupees } from '../../shared/payment-amount.util';
+import { CampaignTypesTableComponent } from '../../shared/campaign-types-table/campaign-types-table.component';
+import { campaignFeeNote as buildCampaignFeeNote } from '../../shared/campaign-types-table/campaign-types.util';
 
 
 
@@ -32,7 +34,7 @@ import { paymentAmountRupees } from '../../shared/payment-amount.util';
 @Component({
   selector: 'app-premium-upgrade',
   standalone: true,
-  imports: [CommonModule, FormsModule, PaymentCheckoutComponent],
+  imports: [CommonModule, FormsModule, PaymentCheckoutComponent, CampaignTypesTableComponent],
   templateUrl: './premium-upgrade.component.html',
   styleUrls: ['./premium-upgrade.component.scss'],
 })
@@ -113,6 +115,7 @@ export class PremiumUpgradeComponent implements OnInit, OnDestroy {
       this.configService.getAppSettings().subscribe(settings => {
         this.paymentGatewayMode = settings.paymentGatewayMode;
         this.razorpayConfigured = settings.razorpayConfigured;
+        this.campaignFeeNote = buildCampaignFeeNote(settings);
         this.paymentMethodTab = this.effectiveGatewayMode === 'manual' ? 'manual' : 'razorpay';
         this.cdr.markForCheck();
       });
@@ -206,6 +209,11 @@ export class PremiumUpgradeComponent implements OnInit, OnDestroy {
   get paidLimits(): PlanLimit[] {
     return visiblePlanLimits(this.displayPaidPlan?.limits);
   }
+
+  /** Free limits when no Free plan is configured (campaign types table). */
+  readonly freeCapabilityLimits = FREE_CAPABILITIES.limits;
+  /** Line under the campaign types table (commission and any barter / location fee). */
+  campaignFeeNote = buildCampaignFeeNote(null);
 
   get freeImageRetentionDays(): number {
     return this.freePlan?.policies?.imageRetentionDaysAfterExpiry
