@@ -22,7 +22,7 @@
             <i class="bi" [ngClass]="f.value ? 'bi-check-lg' : 'bi-x-lg'" aria-hidden="true"></i>{{ f.label }}
           </li>
         </ul>
-        <dl class="plan-limits" *ngIf="freeLimits.length">
+        <dl class="plan-limits d-none" *ngIf="freeLimits.length">
           <div *ngFor="let l of freeLimits"><dt>{{ l.label }}</dt><dd>{{ l.value === -1 ? 'Unlimited' : l.value }}</dd></div>
         </dl>
         <a *ngIf="!isLoggedIn" class="plan-btn plan-btn--outline" [routerLink]="registerRoute">Get started free</a>
@@ -50,7 +50,7 @@
             <i class="bi" [ngClass]="f.value ? 'bi-check-lg' : 'bi-x-lg'" aria-hidden="true"></i>{{ f.label }}
           </li>
         </ul>
-        <dl class="plan-limits" *ngIf="premiumLimits.length">
+        <dl class="plan-limits d-none" *ngIf="premiumLimits.length">
           <div *ngFor="let l of premiumLimits"><dt>{{ l.label }}</dt><dd>{{ l.value === -1 ? 'Unlimited' : l.value }}</dd></div>
         </dl>
         <a *ngIf="!isLoggedIn" class="plan-btn" [routerLink]="registerRoute">Get started free</a>
