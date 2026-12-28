@@ -7,7 +7,7 @@ import { TierInfoService } from '../components/tier-info-modal/tier-info.service
 import { ToastService } from '../toast/toast.service';
 import { buildSocialProfileUrl, normalizeSocialHandle, socialHandleExample, validateSocialHandle } from '../social-handle.util';
 import { normalizeTierLabel, tierForFollowers, tierOptionsWithCurrent } from '../tiers.constants';
-import { MINIMUM_RATE_RUPEES, isBelowMinimumRate } from '../rates.util';
+import { MINIMUM_RATE_RUPEES, RATE_LIMIT_FACTOR, isBelowMinimumRate } from '../rates.util';
 import { YoutubeCheck } from '../youtube-check.util';
 import { YoutubeCheckNoteComponent } from '../youtube-check-note.component';
 import { RateReview } from '../rate-review.util';
@@ -275,11 +275,22 @@ export class SocialPlatformFieldComponent implements OnInit {
    * range waits for approval. Untouched prices and cuts never do.
    */
   needsApproval(contentTypeName: string): boolean {
+    // Same rule as the server (2026-12-28): only far above normal waits — more than
+    // 5× the top of the usual range, or 5× the current price for rates with no range.
     const range = this.approvalRangeFor(contentTypeName);
     const price = Number(this.form?.contentTypes?.[contentTypeName]?.price);
-    if (!range || range.max === null || !Number.isFinite(price) || price <= range.max) return false;
+    if (!Number.isFinite(price) || price <= 0) return false;
     const saved = this.savedRates?.[contentTypeName];
+    if (!range) return saved !== undefined && saved > 0 && price >= saved * RATE_LIMIT_FACTOR;
+    if (range.max === null || price <= range.max * RATE_LIMIT_FACTOR) return false;
     return saved === undefined || price > saved;
+  }
+
+  /** Live but above the usual range: brands see it with a "higher than usual" note. */
+  aboveUsualRange(contentTypeName: string): boolean {
+    const range = this.approvalRangeFor(contentTypeName);
+    const price = Number(this.form?.contentTypes?.[contentTypeName]?.price);
+    return !!range && range.max !== null && Number.isFinite(price) && price > range.max;
   }
 
   /** "Brands will see it after TrendStarz approves it; until then they see ₹50." */
@@ -304,40 +315,35 @@ export class SocialPlatformFieldComponent implements OnInit {
   }
 
   /**
-   * Shown once above the rates while the chosen tier isn't the one rates are
-   * checked against (not verified yet). Null otherwise.
-   */
-  get unverifiedTierNote(): string | null {
-    if (this.readonly || !this.approvalTierDiffers || !this.shortTier(this.form?.tier)) return null;
-    return `Your ${this.shortTier(this.form.tier)} tier isn't verified yet. Until TrendStarz checks it, lower rates go live straight away; higher rates go live once we approve them.`;
-  }
-
-  /**
    * One line under a rate, changing as the creator types: the usual range
    * before a price, the minimum when below it, then whether brands see it now
    * or after approval. Never more than one message at a time.
    */
-  rateHint(contentTypeName: string): { kind: "info" | "error" | "ok" | "wait"; text: string } | null {
+  rateHint(contentTypeName: string): { kind: "info" | "error" | "ok" | "note" | "wait"; text: string } | null {
     const ct = this.form?.contentTypes?.[contentTypeName];
     if (this.readonly || !ct?.selected) return null;
     const price = Number(ct.price);
-    const range = this.rateRangeFor(contentTypeName);
-    const usual = range
-      ? `${this.shortTier(this.rangeTierName)} creators usually charge ${this.rangeText(range)} for this`
-      : null;
-    if (!ct.price || !Number.isFinite(price) || price <= 0) return usual ? { kind: "info", text: usual } : null;
+    const range = this.approvalRangeFor(contentTypeName);
+    const tier = this.shortTier(this.approvalTier || this.form?.tier || "Starter");
+    if (!ct.price || !Number.isFinite(price) || price <= 0) {
+      return range ? { kind: "info", text: `${tier} creators usually charge ${this.rangeText(range)} for this` } : null;
+    }
     if (isBelowMinimumRate(price)) return { kind: "error", text: `Minimum ₹${this.minimumRate}` };
     if (this.needsApproval(contentTypeName)) {
-      const approval = this.approvalRangeFor(contentTypeName);
       const saved = this.savedRates?.[contentTypeName];
-      const above = approval?.max != null ? `Above ₹${approval.max.toLocaleString("en-IN")}: b` : "B";
-      const until = saved === undefined ? "" : ` Until then they see ₹${saved.toLocaleString("en-IN")}.`;
-      return { kind: "wait", text: `${above}rands will see this once TrendStarz approves it.${until}` };
+      const until = saved === undefined ? "" : ` Until then brands see ₹${saved.toLocaleString("en-IN")}.`;
+      return {
+        kind: "wait",
+        text: `This is much higher than usual for ${tier} (more than 5×), so TrendStarz will check it first.${until}`,
+      };
     }
-    if (this.approvalTierDiffers) {
-      return { kind: "ok", text: "Brands will see this straight away" };
+    if (range && this.aboveUsualRange(contentTypeName)) {
+      return {
+        kind: "note",
+        text: `Above the usual ${this.rangeText(range)} for ${tier}. Brands will see this rate with a note that it's higher than usual.`,
+      };
     }
-    return usual ? { kind: "info", text: usual } : null;
+    return { kind: "ok", text: "Brands will see this straight away" };
   }
 
   rangeText(range: RateRange): string {

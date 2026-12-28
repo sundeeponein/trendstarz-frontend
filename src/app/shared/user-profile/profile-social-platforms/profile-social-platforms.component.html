@@ -63,6 +63,7 @@
             <span class="ct-name">{{ ct.name }}</span>
             <span class="ct-price" *ngIf="isProViewer">₹{{ ct.price }}</span>
             <span class="ct-locked" *ngIf="!isProViewer"><i class="bi bi-lock-fill"></i> Pro only</span>
+            <small class="ct-above" *ngIf="isProViewer && ct.aboveUsualRange">Higher than usual for this creator's audience size</small>
           </div>
           <div class="ct-row ct-row--total">
             <strong class="ct-name">Total package</strong>
@@ -154,6 +155,7 @@
                 <span class="ct-name">{{ ct.name }}</span>
                 <span class="ct-price" *ngIf="isProViewer">₹{{ ct.price }}</span>
                 <span class="ct-locked" *ngIf="!isProViewer"><i class="bi bi-lock-fill"></i> Pro only</span>
+                <small class="ct-above" *ngIf="isProViewer && ct.aboveUsualRange">Higher than usual for this creator's audience size</small>
               </div>
             </ng-container>
           </div>

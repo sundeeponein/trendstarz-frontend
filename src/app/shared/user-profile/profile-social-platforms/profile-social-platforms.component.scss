@@ -343,3 +343,12 @@
   font-size: 11px;
   color: #15803d;
 }
+
+// Rate above the usual range for the creator's audience size (2026-12-28).
+.ct-row { flex-wrap: wrap; }
+.ct-above {
+  flex-basis: 100%;
+  margin-top: 2px;
+  font-size: 0.74rem;
+  color: #b45309;
+}

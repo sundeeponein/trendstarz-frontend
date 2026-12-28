@@ -2583,3 +2583,28 @@ $cf-navy: #151729;
   .cf-pager__btn, .cf-pager__size select { background: #111827; border-color: #334155; color: #e2e8f0; }
   .cf-pager__btn.is-current { background: #c2410c; border-color: #c2410c; color: #fff; }
 }
+
+// Usual rates for the chosen tier under a content-type price (2026-12-28). Guidance only.
+.platform-ct-row { flex-wrap: wrap; }
+.ct-usual {
+  flex-basis: 100%;
+  margin: 2px 0 0 26px;
+  font-size: 0.76rem;
+  color: rgba(11, 18, 32, 0.62);
+
+  i { color: #f59e0b; margin-right: 3px; }
+}
+
+// A creator whose starting rate is above the offer (2026-12-28). Nothing is blocked.
+.above-offer {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fff7ed;
+  color: #b45309;
+  font-size: 0.74rem;
+  font-weight: 600;
+}

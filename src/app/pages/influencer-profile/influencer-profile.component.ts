@@ -167,10 +167,13 @@ export class InfluencerProfileComponent implements OnInit {
     return (this.savedSocialMedia || []).find((sm: any) => sm?.platform === platform?.name) || null;
   }
 
-  /** The approval tier for this platform's account; a not-yet-saved account is Starter (as on the server). */
+  /**
+   * The audience tier this platform's rates are compared with (as on the server,
+   * 2026-12-28): verified tier or verified followers, else the tier picked in the form.
+   */
   approvalTierFor(platform: any): string {
     const id = String(this.savedEntryFor(platform)?.socialAccountId || '');
-    return (id && this.rateApprovalTiers[id]) || 'Starter';
+    return (id && this.rateApprovalTiers[id]) || String(this.platformForms[platform?._id]?.tier || '').trim() || 'Starter';
   }
 
   /** Saved (brand-visible) prices for this platform, by rate name. */

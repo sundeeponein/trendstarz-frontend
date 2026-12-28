@@ -227,7 +227,7 @@
             <div class="mt-1" *ngIf="user.pendingPhoneNumber" title="New mobile number waiting for verification — the current verified number stays in use">
               <span class="ts-status-badge ts-status-pending"><i class="bi bi-phone"></i> Mobile change — verify</span>
             </div>
-            <div class="mt-1" *ngIf="user.pricePendingCount > 0" title="A price is above the usual range for their tier, or doubled — open the user to approve or reject. Brands see the current price until then.">
+            <div class="mt-1" *ngIf="user.pricePendingCount > 0" title="A price is more than 5× the usual range for their tier (or 5× its current price) — open the user to approve or reject. Brands see the current price until then.">
               <span class="ts-status-badge ts-status-pending">
                 <i class="bi bi-currency-rupee"></i> Price waiting — approve
               </span>
@@ -985,7 +985,7 @@
                   <span>
                     <strong>{{ priceChangeRateLabel(c) }}</strong>:
                     {{ c.oldPrice === null ? 'new' : '₹' + (c.oldPrice | number:'1.0-0') }} → ₹{{ c.newPrice | number:'1.0-0' }}
-                    <small>above the usual range for their tier, or doubled · asked {{ c.createdAt | date: 'd MMM y' }} · {{ c.oldPrice === null ? 'hidden from brands until approved' : 'brands see ₹' + (c.oldPrice | number:'1.0-0') }}</small>
+                    <small>more than 5× the usual range for their tier, or 5× the current price · asked {{ c.createdAt | date: 'd MMM y' }} · {{ c.oldPrice === null ? 'hidden from brands until approved' : 'brands see ₹' + (c.oldPrice | number:'1.0-0') }}</small>
                   </span>
                   <span class="price-change__actions">
                     <button type="button" class="mini-btn mini-btn--primary" (click)="reviewPriceChange(c, 'approve')" [disabled]="priceChangeBusyId === c._id">Approve</button>

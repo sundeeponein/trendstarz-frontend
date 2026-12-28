@@ -87,7 +87,6 @@
     <div class="content-types-section">
       <label>Content & Starting Rates</label>
       <app-rate-review-note [review]="rateReview" [busy]="rateReviewBusy" (confirm)="confirmRates.emit($event)"></app-rate-review-note>
-      <p class="rate-tier-note" *ngIf="unverifiedTierNote as note"><i class="bi bi-info-circle"></i> {{ note }}</p>
       <div class="content-types-list">
         <ng-container *ngFor="let ct of platform.contentTypes">
           <div class="content-type-item" *ngIf="ct.visible">
@@ -95,7 +94,7 @@
             <span>{{ ct.name }}</span>
             <input *ngIf="form.contentTypes[ct.name].selected" type="number" class="form-control price-input" placeholder="₹" [(ngModel)]="form.contentTypes[ct.name].price" [ngModelOptions]="{standalone: true}" [readonly]="readonly" (ngModelChange)="onFieldChange()" [min]="minimumRate" />
             <small class="rate-hint" *ngIf="rateHint(ct.name) as hint" [ngClass]="'rate-hint--' + hint.kind">
-              <i class="bi" [ngClass]="{ 'bi-lightbulb': hint.kind === 'info', 'bi-exclamation-circle': hint.kind === 'error', 'bi-check-circle': hint.kind === 'ok', 'bi-hourglass-split': hint.kind === 'wait' }"></i>
+              <i class="bi" [ngClass]="{ 'bi-lightbulb': hint.kind === 'info', 'bi-exclamation-circle': hint.kind === 'error', 'bi-check-circle': hint.kind === 'ok', 'bi-hourglass-split': hint.kind === 'wait', 'bi-info-circle': hint.kind === 'note' }"></i>
               {{ hint.text }}
             </small>
           </div>

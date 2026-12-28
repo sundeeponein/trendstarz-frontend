@@ -32,6 +32,8 @@ import { validateImageFile, compressImageFile, isOversizedAfterCompression, OVER
 import { ACCEPTED_NOT_DISPUTED } from '../../invite-status';
 import { busyUntilText } from '../../availability.util';
 import { FILE_SHARE_ASPECT_RATIOS, FILE_SHARE_FORMATS, isFileSharePlatform } from '../../file-share-video.util';
+import { CollaborationScoreApiService, RateRangeTable } from '../../../services/collaboration-score-api.service';
+import { formatRateRange, rangeForTier, rangeKindFor, shortTierName } from '../../rate-range.util';
 
 
 
@@ -577,6 +579,10 @@ export class CampaignFormComponent implements OnInit, OnChanges, OnDestroy {
 
   ngOnInit() {
     this.currentBrandName = this.readCurrentBrandName();
+    this.scoreApi.getRateRanges().subscribe({
+      next: (res) => { this.rateRanges = res?.tiers || null; this.cd.detectChanges(); },
+      error: () => { this.rateRanges = null; },
+    });
     this.plansService.getMyCapabilities().subscribe({
       next: (caps) => {
         this.planCaps = caps || FREE_CAPABILITIES;
@@ -3005,6 +3011,57 @@ export class CampaignFormComponent implements OnInit, OnChanges, OnDestroy {
 
   getSocialHandle(sm: any): string {
     return normalizeSocialHandle(sm?.handle, sm?.platform || '') || normalizeSocialHandle(sm?.url, sm?.platform || '');
+  }
+
+  // ── Usual rates + "above your offer" (2026-12-28): guidance for the host, nothing is blocked ──
+  private readonly scoreApi = inject(CollaborationScoreApiService);
+  rateRanges: RateRangeTable | null = null;
+
+  /**
+   * "Usual for Nano creators: ₹150–₹500" under a content-type price — the tier from
+   * Creator requirements, else the three most common tiers. Null for content types
+   * with no usual range (Photo post…).
+   */
+  usualRateHint(contentTypeName: string): string | null {
+    if (!this.rateRanges || !rangeKindFor(contentTypeName)) return null;
+    const tier = String(this.form?.get('minInfluencerTier')?.value || '').trim();
+    if (tier) {
+      const range = rangeForTier(this.rateRanges, tier, contentTypeName);
+      return range ? `Usual for ${shortTierName(tier)} creators: ${formatRateRange(range)}` : null;
+    }
+    const parts = ['Starter', 'Nano', 'Micro']
+      .map((t) => { const r = rangeForTier(this.rateRanges, t, contentTypeName); return r ? `${t} ${formatRateRange(r)}` : null; })
+      .filter(Boolean);
+    return parts.length ? `Usual: ${parts.join(' · ')}` : null;
+  }
+
+  /**
+   * "Reel ₹100 · above your offer" when this creator's starting rate for an offered
+   * content type (same platform) is higher than the offer. Without per-content prices,
+   * their lowest rate is compared with the price per participant.
+   */
+  aboveOfferBadge(recipient: any): string | null {
+    const socials = this.getRecipientSocialPlatforms(recipient);
+    if (!socials.length) return null;
+    const key = (s: unknown) => String(s ?? '').trim().toLowerCase();
+    if (this.isPerContentPricingFlow) {
+      for (const pd of this.platformDeliverables || []) {
+        const sm = socials.find((s: any) => key(s?.platform) === key(pd?.platform));
+        if (!sm) continue;
+        for (const offered of (pd?.contentTypes || []).filter((c: any) => c?.enabled && Number(c?.price) > 0)) {
+          const rate = this.getSocialContentTypes(sm).find((c: any) => key(c?.name) === key(offered.name));
+          if (rate && Number(rate.price) > Number(offered.price)) {
+            return `${offered.name} ₹${Number(rate.price).toLocaleString('en-IN')} · above your offer`;
+          }
+        }
+      }
+      return null;
+    }
+    const offer = Number(this.form?.get('pricePerInfluencer')?.value || 0);
+    if (!(offer > 0)) return null;
+    const prices = socials.flatMap((s: any) => this.getSocialContentTypes(s)).map((c: any) => Number(c.price));
+    const lowest = prices.length ? Math.min(...prices) : 0;
+    return lowest > offer ? `Starting ₹${lowest.toLocaleString('en-IN')} · above your offer` : null;
   }
 
   getSocialContentTypes(sm: any): any[] {

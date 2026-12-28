@@ -844,6 +844,7 @@
                          min="0"
                          [attr.disabled]="ct.enabled ? null : ''" />
                 </div>
+                <small class="ct-usual" *ngIf="isPerContentPricingFlow && ct.enabled && usualRateHint(ct.name) as usual"><i class="bi bi-lightbulb"></i> {{ usual }}</small>
               </div>
             </div>
           </ng-container>
@@ -1413,6 +1414,9 @@
                 </ng-template>
 <span class="busy-note" *ngIf="busyUntilText(inf) as busy" title="The creator marked themselves not available; you can still invite them">
                   <i class="bi bi-hourglass-split"></i> {{ busy }}
+                </span>
+                <span class="above-offer" *ngIf="aboveOfferBadge(inf) as above" title="Their starting rate is higher than your offer. You can still invite them; they can accept, counter-offer or decline.">
+                  <i class="bi bi-arrow-up-circle"></i> {{ above }}
                 </span>
                 <ng-container *ngIf="showInviteEligibility && inviteEligibilityBadge(inf) as eb">
                   <span class="host-elig-badge" [ngClass]="'host-elig-badge--' + eb.status" [title]="eb.title">

@@ -59,29 +59,39 @@ describe('SocialPlatformFieldComponent — usual rate range hint (2026-11-15)', 
     expect(component.approvalNote('Reel')).toContain('until then this rate stays hidden');
   });
 
-  it('shows one rate message at a time as the creator types', () => {
-    component.form.tier = 'Macro (100,001-1,000,000)'; // picked, not verified
-    component.approvalTier = 'Starter';
+  it('shows one rate message at a time as the creator types (2026-12-28 rule)', () => {
+    component.form.tier = 'Macro (100,001-1,000,000)';
+    component.approvalTier = 'Starter'; // e.g. verified followers say Starter
     component.savedRates = {};
     const reel = component.form.contentTypes['Reel'];
     reel.price = '';
-    expect(component.rateHint('Reel')).toEqual({ kind: 'info', text: 'Macro creators usually charge ₹10,000–₹40,000 for this' });
+    expect(component.rateHint('Reel')).toEqual({ kind: 'info', text: 'Starter creators usually charge ₹50–₹150 for this' });
     reel.price = 5;
     expect(component.rateHint('Reel')).toEqual({ kind: 'error', text: 'Minimum ₹50' });
     reel.price = 120;
     expect(component.rateHint('Reel')).toEqual({ kind: 'ok', text: 'Brands will see this straight away' });
     reel.price = 151;
-    expect(component.rateHint('Reel')).toEqual({ kind: 'wait', text: 'Above ₹150: brands will see this once TrendStarz approves it.' });
+    expect(component.rateHint('Reel')).toEqual({
+      kind: 'note',
+      text: "Above the usual ₹50–₹150 for Starter. Brands will see this rate with a note that it's higher than usual.",
+    });
+    reel.price = 750; // exactly 5× the top: still live
+    expect(component.rateHint('Reel')!.kind).toBe('note');
+    reel.price = 751;
+    expect(component.rateHint('Reel')!.kind).toBe('wait');
     component.savedRates = { Reel: 100 };
-    expect(component.rateHint('Reel')!.text).toContain('Until then they see ₹100.');
-    expect(component.unverifiedTierNote).toContain("Your Macro tier isn't verified yet");
-    // Verified tier: no top note, only the usual range once a price is typed.
-    component.approvalTier = 'Macro';
-    reel.price = 20000;
-    expect(component.unverifiedTierNote).toBeNull();
-    expect(component.rateHint('Reel')!.kind).toBe('info');
+    expect(component.rateHint('Reel')!.text).toContain('Until then brands see ₹100.');
     reel.selected = false;
     expect(component.rateHint('Reel')).toBeNull();
+  });
+
+  it('rates with no usual range wait only at 5× the saved price', () => {
+    component.approvalTier = 'Starter';
+    component.form.contentTypes['Photo post'] = { selected: true, price: 249 } as any;
+    component.savedRates = { 'Photo post': 50 };
+    expect(component.needsApproval('Photo post')).toBeFalse();
+    component.form.contentTypes['Photo post'].price = 250;
+    expect(component.needsApproval('Photo post')).toBeTrue();
   });
 
   it('untouched or lowered prices above the range never need approval', () => {
