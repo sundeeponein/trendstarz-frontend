@@ -298,6 +298,48 @@ export class SocialPlatformFieldComponent implements OnInit {
     return tierKey(this.approvalTier || 'Starter') !== tierKey(this.rangeTierName);
   }
 
+  /** Tier name without its follower range, e.g. "Nano (101-1,000)" → "Nano". */
+  private shortTier(name: string): string {
+    return String(name || "").split(" (")[0].trim();
+  }
+
+  /**
+   * Shown once above the rates while the chosen tier isn't the one rates are
+   * checked against (not verified yet). Null otherwise.
+   */
+  get unverifiedTierNote(): string | null {
+    if (this.readonly || !this.approvalTierDiffers || !this.shortTier(this.form?.tier)) return null;
+    return `Your ${this.shortTier(this.form.tier)} tier isn't verified yet. Until TrendStarz checks it, lower rates go live straight away; higher rates go live once we approve them.`;
+  }
+
+  /**
+   * One line under a rate, changing as the creator types: the usual range
+   * before a price, the minimum when below it, then whether brands see it now
+   * or after approval. Never more than one message at a time.
+   */
+  rateHint(contentTypeName: string): { kind: "info" | "error" | "ok" | "wait"; text: string } | null {
+    const ct = this.form?.contentTypes?.[contentTypeName];
+    if (this.readonly || !ct?.selected) return null;
+    const price = Number(ct.price);
+    const range = this.rateRangeFor(contentTypeName);
+    const usual = range
+      ? `${this.shortTier(this.rangeTierName)} creators usually charge ${this.rangeText(range)} for this`
+      : null;
+    if (!ct.price || !Number.isFinite(price) || price <= 0) return usual ? { kind: "info", text: usual } : null;
+    if (isBelowMinimumRate(price)) return { kind: "error", text: `Minimum ₹${this.minimumRate}` };
+    if (this.needsApproval(contentTypeName)) {
+      const approval = this.approvalRangeFor(contentTypeName);
+      const saved = this.savedRates?.[contentTypeName];
+      const above = approval?.max != null ? `Above ₹${approval.max.toLocaleString("en-IN")}: b` : "B";
+      const until = saved === undefined ? "" : ` Until then they see ₹${saved.toLocaleString("en-IN")}.`;
+      return { kind: "wait", text: `${above}rands will see this once TrendStarz approves it.${until}` };
+    }
+    if (this.approvalTierDiffers) {
+      return { kind: "ok", text: "Brands will see this straight away" };
+    }
+    return usual ? { kind: "info", text: usual } : null;
+  }
+
   rangeText(range: RateRange): string {
     const f = (n: number) => '₹' + n.toLocaleString('en-IN');
     return range.max === null ? `${f(range.min)}+` : `${f(range.min)}–${f(range.max)}`;

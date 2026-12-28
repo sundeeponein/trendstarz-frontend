@@ -88,3 +88,30 @@
 
   .btn-link { font-size: inherit; }
 }
+
+// One note above the rates while the chosen tier isn't verified yet.
+.rate-tier-note {
+  margin: 4px 0 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f5f3ff;
+  color: #4c1d95;
+  font-size: 0.8rem;
+
+  i { margin-right: 4px; }
+}
+
+// One line under each rate; changes as the creator types.
+.rate-hint {
+  display: block;
+  flex-basis: 100%;
+  margin: 2px 0 0 24px;
+  font-size: 0.76rem;
+
+  i { margin-right: 4px; }
+
+  &--info { color: rgba(11, 18, 32, 0.62); i { color: #f59e0b; } }
+  &--error { color: #b91c1c; font-weight: 600; }
+  &--ok { color: #15803d; }
+  &--wait { color: #b45309; font-weight: 600; }
+}

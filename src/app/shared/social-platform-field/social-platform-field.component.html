@@ -87,18 +87,17 @@
     <div class="content-types-section">
       <label>Content & Starting Rates</label>
       <app-rate-review-note [review]="rateReview" [busy]="rateReviewBusy" (confirm)="confirmRates.emit($event)"></app-rate-review-note>
+      <p class="rate-tier-note" *ngIf="unverifiedTierNote as note"><i class="bi bi-info-circle"></i> {{ note }}</p>
       <div class="content-types-list">
         <ng-container *ngFor="let ct of platform.contentTypes">
           <div class="content-type-item" *ngIf="ct.visible">
             <input type="checkbox" [(ngModel)]="form.contentTypes[ct.name].selected" [ngModelOptions]="{standalone: true}" [disabled]="readonly" (ngModelChange)="onFieldChange()" />
             <span>{{ ct.name }}</span>
             <input *ngIf="form.contentTypes[ct.name].selected" type="number" class="form-control price-input" placeholder="₹" [(ngModel)]="form.contentTypes[ct.name].price" [ngModelOptions]="{standalone: true}" [readonly]="readonly" (ngModelChange)="onFieldChange()" [min]="minimumRate" />
-            <small class="rate-min-hint" *ngIf="isBelowMinimumRate(form.contentTypes[ct.name].price)">Minimum ₹{{ minimumRate }}</small>
-            <span class="price-suggestion" *ngIf="!readonly && form.contentTypes[ct.name].selected && rateRangeFor(ct.name) as range">
-              <i class="bi bi-lightbulb"></i> Usual range for {{ rangeFromCheckedTier ? 'your checked tier (' + rangeTierName + ')' : 'your tier' }}: {{ rangeText(range) }}
-              <span *ngIf="approvalTierDiffers && approvalRangeFor(ct.name)?.max as approvalTop">· Until TrendStarz verifies this tier, rates above ₹{{ approvalTop | number:'1.0-0' }} need approval</span>
-            </span>
-            <small class="price-suggestion__above" *ngIf="!readonly && form.contentTypes[ct.name].selected && needsApproval(ct.name)">{{ approvalNote(ct.name) }}</small>
+            <small class="rate-hint" *ngIf="rateHint(ct.name) as hint" [ngClass]="'rate-hint--' + hint.kind">
+              <i class="bi" [ngClass]="{ 'bi-lightbulb': hint.kind === 'info', 'bi-exclamation-circle': hint.kind === 'error', 'bi-check-circle': hint.kind === 'ok', 'bi-hourglass-split': hint.kind === 'wait' }"></i>
+              {{ hint.text }}
+            </small>
           </div>
         </ng-container>
       </div>

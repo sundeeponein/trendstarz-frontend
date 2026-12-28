@@ -59,6 +59,31 @@ describe('SocialPlatformFieldComponent — usual rate range hint (2026-11-15)', 
     expect(component.approvalNote('Reel')).toContain('until then this rate stays hidden');
   });
 
+  it('shows one rate message at a time as the creator types', () => {
+    component.form.tier = 'Macro (100,001-1,000,000)'; // picked, not verified
+    component.approvalTier = 'Starter';
+    component.savedRates = {};
+    const reel = component.form.contentTypes['Reel'];
+    reel.price = '';
+    expect(component.rateHint('Reel')).toEqual({ kind: 'info', text: 'Macro creators usually charge ₹10,000–₹40,000 for this' });
+    reel.price = 5;
+    expect(component.rateHint('Reel')).toEqual({ kind: 'error', text: 'Minimum ₹50' });
+    reel.price = 120;
+    expect(component.rateHint('Reel')).toEqual({ kind: 'ok', text: 'Brands will see this straight away' });
+    reel.price = 151;
+    expect(component.rateHint('Reel')).toEqual({ kind: 'wait', text: 'Above ₹150: brands will see this once TrendStarz approves it.' });
+    component.savedRates = { Reel: 100 };
+    expect(component.rateHint('Reel')!.text).toContain('Until then they see ₹100.');
+    expect(component.unverifiedTierNote).toContain("Your Macro tier isn't verified yet");
+    // Verified tier: no top note, only the usual range once a price is typed.
+    component.approvalTier = 'Macro';
+    reel.price = 20000;
+    expect(component.unverifiedTierNote).toBeNull();
+    expect(component.rateHint('Reel')!.kind).toBe('info');
+    reel.selected = false;
+    expect(component.rateHint('Reel')).toBeNull();
+  });
+
   it('untouched or lowered prices above the range never need approval', () => {
     component.approvalTier = 'Starter';
     component.savedRates = { Reel: 500 };
