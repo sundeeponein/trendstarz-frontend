@@ -202,10 +202,12 @@ export class CampaignDetailModalComponent implements OnChanges, AfterViewChecked
   @Output() requestPayoutMessagePhone = new EventEmitter<{ item: any }>();
   @Input() payoutMessageRecipientPhone = '';
   @Input() payoutMessageRecipientPhoneLoading = false;
+  /** The server's text (same as the automatic campaign_payout_sent WhatsApp); empty until loaded. */
+  @Input() payoutMessageText = '';
 
   get payoutMessageWhatsAppLink(): string | null {
     if (!this.payoutMessagePreviewItem) return null;
-    return buildWhatsAppLink(this.payoutMessageRecipientPhone, this.paymentReleaseMessage(this.payoutMessagePreviewItem));
+    return buildWhatsAppLink(this.payoutMessageRecipientPhone, this.payoutPreviewMessage);
   }
 
   openPaymentReleaseMessage(item: any, ev?: Event): void {
@@ -221,7 +223,14 @@ export class CampaignDetailModalComponent implements OnChanges, AfterViewChecked
     this.cdr.detectChanges();
   }
 
+  /** The popup's text: the server's template text once loaded, else the local copy. */
+  get payoutPreviewMessage(): string {
+    return this.payoutMessagePreviewItem ? this.paymentReleaseMessage(this.payoutMessagePreviewItem) : '';
+  }
+
   paymentReleaseMessage(item: any): string {
+    // In the popup, the server's text — exactly what the automatic WhatsApp sends.
+    if (item && item === this.payoutMessagePreviewItem && this.payoutMessageText) return this.payoutMessageText;
     return buildPaymentReleaseMessage({
       amount: this.adminInvitePayoutAmountText(item),
       campaignName: this.campaignTitle,

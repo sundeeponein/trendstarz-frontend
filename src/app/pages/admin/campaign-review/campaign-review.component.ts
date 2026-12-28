@@ -103,6 +103,7 @@ export class CampaignReviewComponent implements OnInit {
   selectedInviteHostMessageOwnerPhone = '';
   selectedInviteHostMessageRecipientPhone = '';
   selectedPayoutMessageRecipientPhone = '';
+  selectedPayoutMessageText = '';
   selectedPayoutMessageRecipientPhoneLoading = false;
   showModerationModal = false;
   moderationTargetCampaign: any | null = null;
@@ -925,6 +926,7 @@ export class CampaignReviewComponent implements OnInit {
   /** Handles campaign-detail-modal's Payment Message popup — fetches the recipient's phone for its Send via WhatsApp button. */
   onRequestPayoutMessagePhone(payload: { item: any }): void {
     this.selectedPayoutMessageRecipientPhone = '';
+    this.selectedPayoutMessageText = '';
     const inviteId = String(payload.item?.inviteId || '').trim();
     if (!inviteId) return;
     this.selectedPayoutMessageRecipientPhoneLoading = true;
@@ -936,6 +938,8 @@ export class CampaignReviewComponent implements OnInit {
         next: (res) => {
           const data = res?.data ?? res;
           this.selectedPayoutMessageRecipientPhone = data?.recipientPhone || '';
+          // Same text as the automatic campaign_payout_sent WhatsApp.
+          this.selectedPayoutMessageText = data?.payoutSentMessage || '';
           this.selectedPayoutMessageRecipientPhoneLoading = false;
           this.cdr.detectChanges();
         },
