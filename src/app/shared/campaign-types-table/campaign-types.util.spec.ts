@@ -29,9 +29,10 @@ describe('campaignTypeSections', () => {
     const free = [...brandFree, { key: 'maxInvitesReceivedPerMonth', label: '', value: 1 }];
     const pro = [...brandPro, { key: 'maxInvitesReceivedPerMonth', label: '', value: 3 }];
     const [receive, send] = campaignTypeSections('influencer', free, pro);
-    expect(receive.rows[0].free).toBe('1 invite a month');
-    expect(receive.rows[0].premium).toBe('3 invites a month');
+    expect(receive.rows[0].free).toBe('Up to 1 invite a month');
+    expect(receive.rows[0].premium).toBe('Up to 3 invites a month');
     expect(receive.rows[0].freeAllowed).toBeTrue();
+    expect(receive.note).toContain('does not guarantee invites');
     expect(send.title).toBe('Campaigns you can send as a host');
   });
 

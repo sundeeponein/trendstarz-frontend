@@ -44,3 +44,7 @@
   .ct-row { grid-template-columns: 1fr; gap: 4px; }
   .ct-label { display: inline; }
 }
+.ct-section-note {
+  font-size: 0.82rem; color: #4b5563; margin: 8px 2px 0; display: flex; gap: 6px;
+  i { color: #7c3aed; margin-top: 2px; }
+}

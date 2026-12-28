@@ -18,7 +18,14 @@ export interface CampaignTypeRow {
 
 export interface CampaignTypeSection {
   title: string;
+  /** Shown under this section, e.g. that invites aren't guaranteed. */
+  note?: string;
   rows: CampaignTypeRow[];
+}
+
+/** "3 invites a month" → "Up to 3 invites a month" (an unlimited or empty value is left as it is). */
+function upTo(text: string): string {
+  return /^\d/.test(text) ? `Up to ${text}` : text;
 }
 
 const BARTER_DEFAULTS = { perMonth: 2, invites: 3, accepted: 1 };
@@ -80,12 +87,14 @@ export function campaignTypeSections(
   const proReceived = received(premiumLimits);
   const receive: CampaignTypeSection = {
     title: 'Invites you can accept',
+    note:
+      'These are limits, not a promise of invites. Invites depend on brands: their campaigns, budget and requirements, and on how well your profile fits them. TrendStarz does not guarantee invites, paid campaigns or earnings, on Free or Premium.',
     rows: [
       {
         label: 'Paid, Product + Paid, Barter and Location visit',
         hint: 'One monthly limit covers all types together',
-        free: count(freeReceived, 'invite a month', 'invites a month') || 'Yes',
-        premium: count(proReceived, 'invite a month', 'invites a month') || 'Yes',
+        free: upTo(count(freeReceived, 'invite a month', 'invites a month')) || 'Yes',
+        premium: upTo(count(proReceived, 'invite a month', 'invites a month')) || 'Yes',
         freeAllowed: true,
       },
     ],
