@@ -339,6 +339,18 @@ export class InfluencerProfileComponent implements OnInit {
     return this.invalidPlatforms().length === 0;
   }
 
+  /** What each incomplete platform still needs, e.g. "Instagram: choose a tier, add at least one rate". */
+  platformIssues(): string[] {
+    return this.invalidPlatforms().map((p) => {
+      const pf = this.platformForms[p._id];
+      const missing: string[] = [];
+      if (!pf || this.getSocialHandleError(p)) missing.push("check the username");
+      if (!(pf?.tier || "").trim()) missing.push("choose a tier");
+      if (!pf || !this.hasSelectedPricedContentType(pf)) missing.push("tick at least one content type and enter its rate");
+      return `${p.name}: ${missing.join(", ")}`;
+    });
+  }
+
   hasSelectedPricedContentType(pf: any): boolean {
     const values = Object.values(pf?.contentTypes || {}) as any[];
     const selected = values.filter((ct: any) => ct?.selected === true);

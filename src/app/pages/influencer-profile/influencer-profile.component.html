@@ -544,6 +544,13 @@
             Please select at least one social platform.
           </div>
 
+          <div *ngIf="step2Attempted && isEditMode && selectedPlatforms().length > 0 && !arePlatformsValid()" class="text-danger fw-bold mt-2" role="alert">
+            Finish these platforms before the next step, or remove them:
+            <ul class="mb-0 mt-1 fw-normal">
+              <li *ngFor="let issue of platformIssues()">{{ issue }}</li>
+            </ul>
+          </div>
+
           <div class="actions-row dual">
             <button type="button" class="btn btn-outline-secondary" (click)="prevStep()">Back</button>
             <button type="button" class="btn btn-outline-secondary" *ngIf="!isEditMode" (click)="enableEdit()">Edit Profile</button>
