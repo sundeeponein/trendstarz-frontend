@@ -133,6 +133,12 @@
       document.body.insertBefore(fallback, document.body.firstChild);
     })();
   </script>
-  <app-root></app-root>
+  <app-root>
+    <!-- Shown only until the app loads (and to crawlers that don't run JavaScript, e.g. Meta business verification). -->
+    <div style="font-family:system-ui,sans-serif;text-align:center;padding:40px 16px;color:#555">
+      <p style="font-size:18px;margin:0 0 8px">TrendStarz: connecting brands with influencers and photographers</p>
+      <p style="font-size:13px;margin:0">TrendStarz is operated by SANDEEP VENTURES · <a href="/contact">Contact</a> · <a href="/privacy-policy">Privacy Policy</a> · <a href="/terms-and-conditions">Terms</a></p>
+    </div>
+  </app-root>
 </body>
 </html>
