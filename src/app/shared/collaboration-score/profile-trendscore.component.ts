@@ -1,99 +1,98 @@
-import { ChangeDetectorRef, Component, Input, OnChanges } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
+import { Observable } from 'rxjs';
 import { CollaborationAudit, CollaborationScoreApiService, PlatformSource } from '../../services/collaboration-score-api.service';
 import { platformSourceChecked, platformSourceFollowers, platformSourceHint, platformSourceIcon, platformSourceLabel, platformSourceVerified } from './platform-source.util';
 import { CollaborationScoreUiUtilsService } from '../../services/collaboration-score-ui-utils.service';
 import { VisibilityService } from '../../core/visibility.service';
 
 /**
- * TrendScore + campaign readiness on a creator's full profile page.
- * Logged-in viewers see the score (GET /api/audit/:userId is auth-only and
- * brand-safe — no suggested pricing). Guests get a login prompt. Renders
- * nothing when the creator has no audit yet. Cards only show the positive
- * "Campaign Ready" badge; this is where the full picture lives.
+ * TrendScore + campaign readiness on a creator's full profile page, for every
+ * visitor. Logged-in viewers read GET /api/audit/:userId, visitors who aren't
+ * logged in read GET /api/audit/public/:userId; both are brand-safe (no
+ * breakdown, tips or suggested pricing). Renders nothing when the creator has
+ * no score yet, or a guest may not see it. Emits the score once loaded, so the
+ * page can show verified follower counts on each platform card.
  */
 @Component({
   selector: 'app-profile-trendscore',
   standalone: true,
   imports: [CommonModule, RouterModule],
   template: `
-    <div class="pts-card" *ngIf="!isLoggedIn">
-      <span class="pts-icon" aria-hidden="true"><i class="bi bi-graph-up-arrow"></i></span>
-      <div class="pts-body">
-        <p class="pts-kicker">TrendScore</p>
-        <p class="pts-copy">Log in to see this creator's TrendScore and campaign readiness.</p>
-      </div>
-      <a routerLink="/login" class="pts-btn">Log in</a>
-    </div>
-
-    <div class="pts-card" *ngIf="isLoggedIn && audit">
+    <section class="pts-card" *ngIf="audit" aria-label="TrendScore">
       <div class="pts-ring" [style.background]="ringBackground" role="img"
            [attr.aria-label]="'TrendScore ' + audit.collaborationScore + ' out of 100'">
-        <span>{{ audit.collaborationScore }}<small>/100</small></span>
+        <span>{{ audit.collaborationScore }}<small>/ 100</small></span>
       </div>
       <div class="pts-body">
-        <p class="pts-kicker">TrendScore</p>
-        <p class="pts-title">{{ ui.scoreTierLabel(audit.collaborationScore) }}</p>
-        <span class="badge rounded-pill" [ngClass]="ui.campaignReadinessClass(audit.campaignReadiness)">
-          {{ audit.campaignReadiness }}
-        </span>
-        <p class="pts-copy">Based on profile completeness, content quality, posting consistency and branding.
-          <a routerLink="/trendstarz-score">How TrendScore works</a></p>
+        <div class="pts-head">
+          <span class="pts-kicker">TrendScore</span>
+          <span class="pts-chip">{{ ui.scoreTierLabel(audit.collaborationScore) }}</span>
+          <span class="badge rounded-pill" [ngClass]="ui.campaignReadinessClass(audit.campaignReadiness)">{{ audit.campaignReadiness }}</span>
+          <a routerLink="/trendstarz-score" class="pts-how">How TrendScore works <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        <p class="pts-copy">Based on profile completeness, content quality, posting consistency and branding.</p>
         <ul class="pts-sources" *ngIf="audit.platformSources?.length" aria-label="Where the figures come from">
           <li *ngFor="let s of audit.platformSources" [class.pts-source--verified]="verified(s)" [title]="hint(s)">
             <i class="bi" [ngClass]="icon(s)" aria-hidden="true"></i>
-            <strong>{{ s.platform }}</strong> {{ label(s) }}<span class="pts-source-detail" *ngIf="detail(s)"> · {{ detail(s) }}</span>
+            <strong>{{ s.platform }}</strong>
+            <span class="pts-source-label">{{ label(s) }}</span>
+            <span class="pts-source-detail" *ngIf="detail(s)">{{ detail(s) }}</span>
           </li>
         </ul>
+        <p class="pts-guest" *ngIf="!isLoggedIn">
+          <a routerLink="/register-brand">Sign up free as a brand</a> to see rates and invite this creator.
+        </p>
       </div>
-    </div>
+    </section>
   `,
   styles: [`
-    :host { display: block; margin-bottom: 16px; }
+    :host { display: block; }
     .pts-card {
-      display: flex; align-items: center; gap: 16px;
-      background: #fff; border: 1px solid #eee; border-radius: 16px; padding: 18px 20px;
-    }
-    .pts-icon {
-      flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
-      width: 44px; height: 44px; border-radius: 12px; background: #fff1ea; color: #ea580c; font-size: 1.2rem;
+      display: flex; align-items: center; gap: 22px;
+      background: #fff; border: 1px solid #eee; border-radius: 16px; padding: 20px 24px;
     }
     .pts-ring {
-      flex-shrink: 0; width: 72px; height: 72px; border-radius: 50%;
+      flex-shrink: 0; width: 104px; height: 104px; border-radius: 50%;
       display: flex; align-items: center; justify-content: center;
     }
     .pts-ring span {
-      width: 58px; height: 58px; border-radius: 50%; background: #fff;
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 1.2rem; color: #0b1220;
+      width: 86px; height: 86px; border-radius: 50%; background: #fff;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1.75rem; line-height: 1; color: #0b1220;
     }
-    .pts-ring small { font-size: 0.62rem; font-weight: 600; color: rgba(11,18,32,.55); }
+    .pts-ring small { margin-top: 4px; font-size: 0.68rem; font-weight: 600; color: rgba(11,18,32,.55); }
     .pts-body { flex: 1; min-width: 0; }
-    .pts-kicker {
-      margin: 0; font-size: 0.72rem; letter-spacing: 1.2px; text-transform: uppercase;
-      color: #e8612d; font-weight: 700;
+    .pts-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pts-kicker { font-size: 0.74rem; letter-spacing: 1.2px; text-transform: uppercase; color: #e8612d; font-weight: 700; }
+    .pts-chip {
+      padding: 2px 10px; border-radius: 999px; background: #eef2ff; color: #1e293b;
+      font-size: 0.76rem; font-weight: 700;
     }
-    .pts-title { margin: 2px 0 6px; font-weight: 800; color: #0b1220; }
-    .pts-copy { margin: 8px 0 0; font-size: 0.82rem; color: rgba(11,18,32,.62); }
-    .pts-copy a { color: #ea580c; font-weight: 600; text-decoration: none; }
-    .pts-sources { list-style: none; margin: 10px 0 0; padding: 0; font-size: 0.8rem; color: rgba(11,18,32,.68); }
-    .pts-sources li { margin-top: 4px; }
-    .pts-sources i { margin-right: 4px; }
-    .pts-source--verified, .pts-source--verified i { color: #15803d; }
+    .pts-how { margin-left: auto; color: #ea580c; font-weight: 600; font-size: 0.82rem; text-decoration: none; white-space: nowrap; }
+    .pts-how:hover { text-decoration: underline; }
+    .pts-copy { margin: 8px 0 0; font-size: 0.84rem; color: rgba(11,18,32,.62); }
+    .pts-sources { list-style: none; margin: 10px 0 0; padding: 0; font-size: 0.84rem; color: rgba(11,18,32,.7); }
+    .pts-sources li { margin-top: 5px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; }
+    .pts-sources strong { color: #0b1220; }
+    .pts-source--verified i, .pts-source--verified .pts-source-label { color: #15803d; }
     .pts-source-detail { color: rgba(11,18,32,.55); }
-    .pts-btn {
-      flex-shrink: 0; padding: 8px 16px; border-radius: 10px; text-decoration: none;
-      background: linear-gradient(90deg, #ff7a00, #ff4d1a); color: #fff; font-weight: 700; font-size: 0.84rem;
-    }
+    .pts-source-detail::before { content: "· "; }
+    .pts-guest { margin: 10px 0 0; font-size: 0.82rem; color: rgba(11,18,32,.62); }
+    .pts-guest a { color: #ea580c; font-weight: 700; text-decoration: none; }
     @media (max-width: 575.98px) {
-      .pts-card { flex-wrap: wrap; }
-      .pts-btn { width: 100%; text-align: center; }
+      .pts-card { flex-direction: column; align-items: flex-start; padding: 18px 16px; }
+      .pts-how { margin-left: 0; width: 100%; }
+      .pts-source-detail { flex-basis: 100%; padding-left: 20px; }
+      .pts-source-detail::before { content: none; }
     }
   `],
 })
 export class ProfileTrendscoreComponent implements OnChanges {
   @Input() userId: string | null | undefined = null;
+  /** The loaded score (or null), so the page can use its source labels. */
+  @Output() loaded = new EventEmitter<CollaborationAudit | null>();
 
   audit: CollaborationAudit | null = null;
   private loadedFor = '';
@@ -125,15 +124,18 @@ export class ProfileTrendscoreComponent implements OnChanges {
 
   ngOnChanges(): void {
     const id = String(this.userId || '').trim();
-    if (!id || !this.isLoggedIn || id === this.loadedFor) return;
+    if (!id || id === this.loadedFor) return;
     this.loadedFor = id;
-    this.api.getAudit(id).subscribe({
+    const request: Observable<CollaborationAudit> = this.isLoggedIn ? this.api.getAudit(id) : this.api.getPublicAudit(id);
+    request.subscribe({
       next: (audit) => {
         this.audit = audit && audit.collaborationScore != null ? audit : null;
+        this.loaded.emit(this.audit);
         this.cd.detectChanges();
       },
       error: () => {
         this.audit = null;
+        this.loaded.emit(null);
         this.cd.detectChanges();
       },
     });

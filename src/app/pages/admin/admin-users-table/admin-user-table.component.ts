@@ -129,6 +129,8 @@ interface SocialAccountObservation {
   requiresConnection?: boolean;
   /** null = not looked up (e.g. a Fetch response). */
   connected?: boolean | null;
+  /** Connected via Meta login: verified followers, last check, the tier they fit. */
+  metaConnection?: { followers: number | null; checkedAt: string | null; suggestedTier: string | null } | null;
   observation: {
     status: 'success' | 'failed';
     lastError: string | null;
@@ -2889,7 +2891,23 @@ export class AdminUserTableComponent implements OnInit {
       const when = observation.lastAttemptAt ? ` (${new Date(observation.lastAttemptAt).toLocaleString()})` : '';
       parts.push(`${latest ? 'Last fetch failed' : 'Failed'}: ${reason}${when}`);
     }
+    const meta = this.socialObservationByAccount[String(sm?.socialAccountId || '')]?.metaConnection;
+    if (meta && !latest) parts.unshift(AdminUserTableComponent.metaConnectionText(meta, sm?.tier));
     return parts.length ? parts.join(' — ') : 'Not fetched yet';
+  }
+
+  /** "985 verified followers · via Meta login · checked …", plus the tier they fit when it differs. */
+  static metaConnectionText(
+    meta: { followers: number | null; checkedAt: string | null; suggestedTier: string | null },
+    declaredTier: unknown,
+  ): string {
+    const followers = meta.followers !== null && meta.followers !== undefined
+      ? `${Number(meta.followers).toLocaleString('en-IN')} verified followers`
+      : 'Followers not shared yet';
+    const when = meta.checkedAt ? ` · checked ${new Date(meta.checkedAt).toLocaleString()}` : '';
+    const key = (t: unknown) => String(t ?? '').replace(/\s*\(.*$/, '').toLowerCase().replace(/[^a-z]/g, '');
+    const differs = meta.suggestedTier && key(meta.suggestedTier) !== key(declaredTier);
+    return `${followers} · via Meta login${when}${differs ? ` → ${meta.suggestedTier}` : ''}`;
   }
 
   socialObservationUrl(sm: any): string | null {
@@ -2921,6 +2939,7 @@ export class AdminUserTableComponent implements OnInit {
               [account.socialAccountId]: {
                 ...account,
                 connected: account.connected ?? previous?.connected ?? null,
+                metaConnection: account.metaConnection ?? previous?.metaConnection ?? null,
               },
             };
           }

@@ -75,6 +75,87 @@
     </div>
   </ng-container>
 
+  <!-- Influencer profile page: one card per platform, side by side. -->
+  <ng-container *ngSwitchCase="'cards'">
+    <section class="psp-cards" *ngIf="hasPlatforms || locked" [attr.aria-label]="title">
+      <div class="psp-cards__head">
+        <h2 class="psp-cards__title">{{ title }}</h2>
+        <span class="per-type-label" *ngIf="showContentTypes">Per content type</span>
+      </div>
+
+      <div class="detail-locked mb-2" *ngIf="locked">
+        <i class="bi bi-lock-fill"></i> {{ lockedMessage }}
+      </div>
+
+      <div class="social-empty-state" *ngIf="!hasPlatforms">
+        <i class="bi bi-lock-fill" *ngIf="locked"></i>
+        <i class="bi bi-share" *ngIf="!locked"></i>
+        <strong>{{ locked ? 'Upgrade to view social platforms and pricing' : 'No social platforms added yet' }}</strong>
+        <span>{{ locked ? 'Social handles, content types, and starting rates are visible to Pro members.' : 'This profile has not added social platforms yet.' }}</span>
+      </div>
+
+      <div class="psp-grid" *ngIf="hasPlatforms">
+        <article *ngFor="let sm of platforms" class="psp-card">
+          <header class="psp-card__head">
+            <span class="psp-icon" [ngClass]="'psp-icon--' + platformKey(sm)" aria-hidden="true">
+              <i [class]="'bi ' + getSocialIcon(sm.platform)"></i>
+            </span>
+            <div class="psp-card__title">
+              <strong>{{ getSocialLabel(sm) }}<ng-container *ngIf="sm.tier"> · {{ sm.tier }} tier</ng-container></strong>
+              <span class="psp-card__range" *ngIf="sm.tier && getTierRange(sm.tier)">{{ getTierRange(sm.tier) }}</span>
+              <span class="psp-card__verified" *ngIf="sourceFollowers(sm) as f" [class.psp-card__verified--ok]="f.verified" [title]="f.hint">
+                <i class="bi" [ngClass]="f.verified ? 'bi-patch-check-fill' : 'bi-check-circle'" aria-hidden="true"></i> {{ f.text }}
+              </span>
+            </div>
+            <span class="eng-badge" *ngIf="showEngagement && sm.engagementRate && isProViewer">
+              {{ sm.engagementRate }}%<br><small>eng.</small>
+            </span>
+          </header>
+
+          <div class="psp-card__handle" *ngIf="getSocialHandle(sm) as handle">
+            <a *ngIf="canOpen && getSocialUrl(sm) !== '#'; else cardHandleText"
+              [href]="getSocialUrl(sm)"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="platform-handle-link"
+              (click)="emitPlatformClick(sm, $event)">
+              <i class="bi bi-box-arrow-up-right"></i> &#64;{{ handle }}
+            </a>
+            <ng-template #cardHandleText>
+              <span class="platform-handle-text" *ngIf="canOpen">&#64;{{ handle }}</span>
+              <span class="detail-locked" *ngIf="!canOpen"><i class="bi bi-lock-fill"></i> Handle hidden on free plan</span>
+            </ng-template>
+            <span class="link-outdated" *ngIf="canOpen && linkOutdated(sm)">
+              <i class="bi bi-exclamation-triangle"></i> Link may be outdated
+            </span>
+            <button type="button" class="link-report-btn"
+                    *ngIf="canReport(sm) && !linkOutdated(sm) && !reported.has(sm.socialAccountId)"
+                    [disabled]="reporting === sm.socialAccountId"
+                    (click)="reportLink(sm, $event)">Link issue?</button>
+            <span class="link-reported" *ngIf="reported.has(sm.socialAccountId)">
+              <i class="bi bi-check2"></i> Thanks — we've asked the creator to update it
+            </span>
+          </div>
+
+          <div class="psp-card__rates" *ngIf="showContentTypes && getContentTypes(sm).length">
+            <div class="content-rates-label">Content &amp; Starting Rates</div>
+            <div *ngFor="let ct of getContentTypes(sm)" class="ct-row">
+              <span class="ct-name">{{ ct.name }}</span>
+              <span class="ct-price" *ngIf="isProViewer">₹{{ ct.price }}</span>
+              <span class="ct-locked" *ngIf="!isProViewer"><i class="bi bi-lock-fill"></i> Pro only</span>
+              <small class="ct-above" *ngIf="isProViewer && ct.aboveUsualRange">Higher than usual for this creator's audience size</small>
+            </div>
+            <div class="ct-row ct-row--total">
+              <strong class="ct-name">Total package</strong>
+              <strong class="ct-price ct-price--total" *ngIf="isProViewer">₹{{ getSmTotal(sm) }}</strong>
+              <span class="ct-locked" *ngIf="!isProViewer"><i class="bi bi-lock-fill"></i> Pro only</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </ng-container>
+
   <ng-container *ngSwitchCase="'photographer'">
     <div class="info-card profile-social-platforms__card" *ngIf="hasPlatforms || locked">
       <h5 class="section-label">{{ title }}</h5>

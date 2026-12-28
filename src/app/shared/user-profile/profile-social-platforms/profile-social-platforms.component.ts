@@ -3,8 +3,10 @@ import { ChangeDetectorRef, Component, EventEmitter, Input, Output } from '@angu
 import { ConfigService } from '../../config.service';
 import { buildSocialProfileUrl, normalizeSocialHandle } from '../../social-handle.util';
 import { TIER_DESC_MAP } from '../../tiers.constants';
+import { PlatformSource } from '../../../services/collaboration-score-api.service';
+import { platformSourceVerified } from '../../collaboration-score/platform-source.util';
 
-export type ProfileSocialPlatformsVariant = 'brand' | 'photographer' | 'influencer';
+export type ProfileSocialPlatformsVariant = 'brand' | 'photographer' | 'influencer' | 'cards';
 
 @Component({
   selector: 'app-profile-social-platforms',
@@ -31,6 +33,8 @@ export class ProfileSocialPlatformsComponent {
   @Input() reportProfileId: string | null = null;
   /** socialAccountId → open/confirmed broken-link report. */
   @Input() linkStatus: Record<string, { status: string; since: string | null }> = {};
+  /** TrendScore source labels, for verified follower counts on the cards variant. */
+  @Input() sources: PlatformSource[] = [];
 
   reported = new Set<string>();
   reporting: string | null = null;
@@ -129,5 +133,33 @@ export class ProfileSocialPlatformsComponent {
     if (url && url !== '#') {
       window.open(url, '_blank', 'noopener,noreferrer');
     }
+  }
+
+  /** "youtube" / "instagram" / "facebook" / … for the coloured icon. */
+  platformKey(sm: any): string {
+    return this.getSocialLabel(sm).toLowerCase().replace(/[^a-z]/g, '') || 'other';
+  }
+
+  /**
+   * The follower count TrendStarz read itself for this platform (from the
+   * TrendScore source labels), e.g. "985 verified followers". Null when we
+   * have no figure of our own, so typed-in numbers are never shown as checked.
+   */
+  sourceFollowers(sm: any): { text: string; verified: boolean; hint: string } | null {
+    const label = this.getSocialLabel(sm);
+    const s = (this.sources || []).find((x) => x?.platform === label);
+    if (!s || s.followers == null) return null;
+    const n = Number(s.followers);
+    if (!Number.isFinite(n) || n < 0) return null;
+    const count = n.toLocaleString('en-IN');
+    const unit = label === 'YouTube' ? 'subscribers' : 'followers';
+    if (platformSourceVerified(s)) {
+      return {
+        text: `${count} verified ${unit}`,
+        verified: true,
+        hint: s.source === 'connected' ? `Read from ${label} after the creator signed in.` : `TrendStarz checked this ${label} account belongs to the creator.`,
+      };
+    }
+    return { text: `${count} ${unit} on ${label}`, verified: false, hint: `Read from the public ${label} channel.` };
   }
 }

@@ -303,6 +303,13 @@ export class CollaborationScoreApiService {
       .pipe(map((res) => unwrap<CollaborationAudit>(res)));
   }
 
+  /** For visitors who aren't logged in: the brand-safe score and source labels of a public profile. */
+  getPublicAudit(userId: string): Observable<CollaborationAudit> {
+    return this.http
+      .get<CollaborationAudit>(`${this.apiUrl}/audit/public/${userId}`)
+      .pipe(map((res) => unwrap<CollaborationAudit>(res)));
+  }
+
   /** Anonymous, pre-registration teaser — no auth header, nothing saved server-side. */
   previewFromYoutubeUrl(youtubeUrl: string): Observable<CollaborationScorePreview> {
     return this.http

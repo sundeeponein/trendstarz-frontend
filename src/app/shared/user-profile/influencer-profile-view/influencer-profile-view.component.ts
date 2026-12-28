@@ -16,6 +16,7 @@ import { environment } from '../../../../environments/environment';
 import { CollaborationAvailabilityViewComponent } from '../../collaboration-availability/collaboration-availability-view.component';
 import { buildSocialProfileUrl } from '../../social-handle.util';
 import { ImageGalleryModalComponent } from '../../components/image-gallery-modal/image-gallery-modal.component';
+import { CollaborationAudit, PlatformSource } from '../../../services/collaboration-score-api.service';
 
 @Component({
   selector: 'app-influencer-profile-view',
@@ -54,6 +55,13 @@ export class InfluencerProfileViewComponent implements OnInit {
   /** Completed invite ID for this influencer—brand needs one to write a review */
   completedInviteId: string | null = null;
   completedInviteLoading = false;
+  /** TrendScore source labels, so platform cards can show verified follower counts. */
+  scoreSources: PlatformSource[] = [];
+
+  onScoreLoaded(audit: CollaborationAudit | null): void {
+    this.scoreSources = audit?.platformSources || [];
+    this.cd.markForCheck();
+  }
 
   /** Whether the logged-in viewer has a Pro subscription */
   get isProViewer(): boolean {

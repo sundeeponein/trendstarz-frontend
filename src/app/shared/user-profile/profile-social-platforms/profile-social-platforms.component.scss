@@ -352,3 +352,119 @@
   font-size: 0.74rem;
   color: #b45309;
 }
+
+/* ---- 'cards' variant: influencer profile page ---- */
+.psp-cards {
+  color: #1a1a2e;
+
+  .detail-locked {
+    font-size: 0.8rem;
+    color: #7a7a8e;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+}
+
+.psp-cards__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.psp-cards__title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #0b1220;
+}
+
+.psp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.psp-card {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid #e6e8ef;
+  border-radius: 14px;
+  padding: 16px;
+  min-width: 0;
+}
+
+.psp-card__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #eef0f5;
+}
+
+.psp-icon {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  background: #f3f4f6;
+  color: #374151;
+
+  &--youtube { background: #fdecec; color: #dc2626; }
+  &--instagram { background: #fdeef6; color: #c13584; }
+  &--facebook { background: #e8f0fe; color: #1877f2; }
+  &--linkedin { background: #e8f1f8; color: #0a66c2; }
+}
+
+.psp-card__title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  strong { color: #0b1220; font-size: 0.95rem; }
+}
+
+.psp-card__range {
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+.psp-card__verified {
+  font-size: 0.8rem;
+  color: #6b7280;
+
+  &--ok { color: #15803d; font-weight: 600; }
+}
+
+.psp-card__handle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 10px 0;
+  font-size: 0.88rem;
+  border-bottom: 1px solid #eef0f5;
+}
+
+.psp-card__rates {
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+
+  .ct-row--total { margin-top: auto; }
+}
+
+@media (max-width: 576px) {
+  .psp-grid { grid-template-columns: 1fr; }
+}
