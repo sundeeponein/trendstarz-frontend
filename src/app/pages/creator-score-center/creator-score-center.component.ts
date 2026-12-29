@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, NgZone, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, NgZone, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { SessionService } from '../../core/session.service';
 import { ConfigService } from '../../shared/config.service';
@@ -59,6 +59,8 @@ export class CreatorScoreCenterComponent implements OnInit {
   }
 
   platformStatus: PlatformStatusRow[] = [];
+  private role = '';
+  @ViewChild('insights') private insights?: CreatorInsightsComponent;
   /** Fetched once here and passed to the embedded full card too, instead of it fetching its own copy. */
   connections: SocialConnections | null = null;
 
@@ -97,6 +99,7 @@ export class CreatorScoreCenterComponent implements OnInit {
   ngOnInit(): void {
     const user: any = this.session.getUser() || {};
     const role = String(user?.role || '').toLowerCase();
+    this.role = role;
     if (role === 'brand') {
       this.router.navigate(['/brand-dashboard']);
       return;
@@ -140,6 +143,18 @@ export class CreatorScoreCenterComponent implements OnInit {
   }
 
   /** Free — fetches fresh platform data and compares it to the current audit. Never scores, never charges. */
+  /**
+   * A platform was disconnected: the server deleted its data and its figures
+   * from the score, so reload everything that shows it — score, history,
+   * platform cards and insights — instead of leaving the old figures on screen.
+   */
+  onPlatformDisconnected(): void {
+    this.loadAudit();
+    this.loadHistory();
+    this.loadPlatformStatus(this.role);
+    this.insights?.reload();
+  }
+
   onSyncLatestProfile(): void {
     if (this.syncing) return;
     this.syncing = true;

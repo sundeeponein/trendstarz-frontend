@@ -14,11 +14,12 @@
         (sync)="onSyncLatestProfile()"
         (reAnalyze)="onReAnalyze()"
         (auditRefreshed)="onAuditRefreshed($event)"
+        (platformDisconnected)="onPlatformDisconnected()"
       />
     </div>
 
     <!-- Your insights (weekly figures, creator-only), one tab per platform -->
-    <app-creator-insights class="csc-section"></app-creator-insights>
+    <app-creator-insights #insights class="csc-section"></app-creator-insights>
 
     <!-- Audit History -->
     <div class="csc-section" *ngIf="audit">

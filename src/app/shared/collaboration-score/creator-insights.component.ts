@@ -144,11 +144,19 @@ export class CreatorInsightsComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.reload();
+  }
+
+  /** Fetches the insights again (e.g. after a disconnect deleted a platform's figures). */
+  reload(): void {
     if (!isPlatformBrowser(this.platformId)) return;
     this.api.getMyInsights().subscribe({
       next: (res) => {
         this.platforms = res?.enabled ? res.platforms || [] : [];
-        this.activePlatform = this.platforms[0]?.platform ?? null;
+        // Keep the open tab if it still exists.
+        this.activePlatform = this.platforms.some((p) => p.platform === this.activePlatform)
+          ? this.activePlatform
+          : this.platforms[0]?.platform ?? null;
         this.cd.markForCheck();
         this.cd.detectChanges();
       },

@@ -81,6 +81,8 @@ export class CollaborationScoreCardComponent implements OnInit, OnChanges {
   @Output() reAnalyze = new EventEmitter<void>();
   /** Emitted after a paid re-analysis completes — parent should replace its audit state with this. */
   @Output() auditRefreshed = new EventEmitter<CollaborationAudit>();
+  /** After a successful disconnect — the parent reloads the score, platform cards and insights (the server deleted that data). */
+  @Output() platformDisconnected = new EventEmitter<'instagram' | 'facebook'>();
   /** The page's platform rows (connection + sync state), shown as the Connected Platforms cards. */
   @Input() platformRows: ScorePlatformRow[] = [];
   @Input() syncing = false;
@@ -208,6 +210,7 @@ export class CollaborationScoreCardComponent implements OnInit, OnChanges {
           this.connections = { ...this.connections, [platform]: null };
           this.disconnectingPlatform = null;
           this.toast.success(metaDisconnectMessage(label, res?.metaAccessRemoved));
+          this.platformDisconnected.emit(platform);
           this.cdr.detectChanges();
         });
       },
