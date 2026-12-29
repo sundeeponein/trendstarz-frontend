@@ -1,0 +1,115 @@
+<div class="csc-page">
+  <div class="container py-4">
+    <!-- Header, score, next step, confidence, breakdown and connected platforms,
+         plus the re-analyze/payment flow and connect/disconnect. -->
+    <div class="csc-section">
+      <app-collaboration-score-card
+        [audit]="audit"
+        [loading]="loading"
+        [reAnalyzing]="reAnalyzing"
+        [initialConnections]="connections"
+        [verified]="verified"
+        [platformRows]="platformStatus"
+        [syncing]="syncing"
+        (sync)="onSyncLatestProfile()"
+        (reAnalyze)="onReAnalyze()"
+        (auditRefreshed)="onAuditRefreshed($event)"
+        (platformDisconnected)="onPlatformDisconnected()"
+      />
+    </div>
+
+    <!-- Your insights (weekly figures, creator-only), one tab per platform -->
+    <app-creator-insights #insights class="csc-section"></app-creator-insights>
+
+    <!-- Audit History -->
+    <div class="csc-section" *ngIf="audit">
+      <div class="csc-section-header-row">
+        <div>
+          <h2 class="csc-section-title mb-0">Audit history</h2>
+          <p class="text-muted small mb-0" *ngIf="history.length">
+            Showing {{ visibleHistory.length }} of {{ history.length }} {{ history.length === 1 ? 'score' : 'scores' }}.
+          </p>
+        </div>
+        <button
+          type="button"
+          class="btn btn-sm btn-outline-secondary"
+          *ngIf="history.length > historyPreviewCount"
+          (click)="showFullAuditHistory = !showFullAuditHistory"
+        >
+          {{ showFullAuditHistory ? 'Show fewer' : 'Show all ' + history.length }}
+        </button>
+      </div>
+
+      <div class="csc-history-loading" *ngIf="historyLoading" role="status" aria-live="polite">
+        <div class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></div>
+        <span class="visually-hidden">Loading audit history…</span>
+      </div>
+
+      <p class="text-muted small mb-0" *ngIf="!historyLoading && !history.length">No audits yet.</p>
+
+      <div class="csc-card csc-history-table" *ngIf="!historyLoading && history.length">
+        <div class="csc-history-head" aria-hidden="true">
+          <span>Score</span><span>Audit</span><span>Date</span><span>Type</span><span></span>
+        </div>
+        <ng-container *ngFor="let entry of visibleHistory; let i = index">
+          <button
+            type="button"
+            class="csc-history-row"
+            (click)="toggleHistoryDetail(entry)"
+            [attr.aria-expanded]="expandedVersion === entry.version"
+            [attr.aria-label]="(expandedVersion === entry.version ? 'Hide' : 'View') + ' audit from ' + (entry.createdAt | date: 'd MMM y')"
+          >
+            <span class="csc-history-card-chip" [ngClass]="ui.scoreTierClass(entry.collaborationScore)">{{ entry.collaborationScore }}</span>
+            <span class="csc-history-row-title">{{ i === 0 ? 'Current score' : 'Previous score' }}</span>
+            <span class="text-muted small">{{ entry.createdAt | date: 'd MMM y' }}</span>
+            <span>
+              <span class="badge rounded-pill" [ngClass]="entry.isPaid ? 'bg-warning-subtle text-warning-emphasis' : 'bg-success-subtle text-success-emphasis'">
+                {{ entry.isPaid ? 'Paid' : 'Free' }}
+              </span>
+              <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis ms-1" *ngIf="entry.scoringMethod === 'standard+ai'" title="Standard score plus an AI review (advice only)">
+                + AI review
+              </span>
+            </span>
+            <span class="csc-history-card-view" aria-hidden="true">
+              <i class="bi" [ngClass]="expandedVersion === entry.version ? 'bi-eye-slash' : 'bi-eye'"></i>
+            </span>
+          </button>
+
+          <div class="csc-history-detail" *ngIf="expandedVersion === entry.version">
+            <div class="csc-history-detail-loading" *ngIf="expandedLoading" role="status" aria-live="polite">
+              <div class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></div>
+              <span class="visually-hidden">Loading this audit…</span>
+            </div>
+            <div class="csc-history-detail-body" *ngIf="!expandedLoading && expandedDetail">
+              <div
+                class="csc-history-score-circle"
+                [ngClass]="ui.scoreTierClass(expandedDetail.collaborationScore)"
+                role="img"
+                [attr.aria-label]="'Score: ' + expandedDetail.collaborationScore + ' out of 100'"
+              >
+                {{ expandedDetail.collaborationScore }}<span class="small" aria-hidden="true">/100</span>
+              </div>
+              <div class="csc-history-detail-meta">
+                <div><strong>Campaign Readiness:</strong> {{ expandedDetail.campaignReadiness }}</div>
+                <div><strong>TrendStarz Recommended:</strong> {{ expandedDetail.trendstarzRecommended ? 'Yes' : 'No' }}</div>
+                <div *ngIf="expandedDetail.profileCompletenessScore != null">
+                  <strong>Profile Completion:</strong> {{ expandedDetail.profileCompletenessScore }}%
+                </div>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+
+    <!-- Future Features — hidden until enabled via an admin feature flag. -->
+    <div class="csc-section csc-card" *ngIf="futureFeaturesEnabled">
+      <h2 class="csc-section-title">Coming Soon</h2>
+      <div class="csc-future-grid">
+        <div class="csc-future-card"><span>Portfolio Score</span></div>
+        <div class="csc-future-card"><span>Marketplace Visibility</span></div>
+        <div class="csc-future-card"><span>AI Recommendations</span></div>
+      </div>
+    </div>
+  </div>
+</div>

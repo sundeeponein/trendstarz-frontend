@@ -1,0 +1,54 @@
+.plans-page { max-width: 1080px; margin: 0 auto; padding: 32px 16px 48px; color: #1a1a2e; }
+.plans-hero {
+  text-align: center; margin-bottom: 24px;
+  h1 { font-size: 1.9rem; font-weight: 800; margin: 0 0 8px; }
+  p { color: #4b5563; max-width: 640px; margin: 0 auto 16px; }
+}
+.plans-roles, .plan-durations {
+  display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: #f1effa;
+  button {
+    border: 0; background: transparent; padding: 8px 16px; border-radius: 999px; font-weight: 600; color: #4b5563; cursor: pointer;
+    &.active { background: #7c3aed; color: #fff; }
+    &:focus-visible { outline: 2px solid #7c3aed; outline-offset: 2px; }
+  }
+}
+.plan-durations { margin: 8px 0 4px; button { padding: 6px 12px; font-size: 0.85rem; } }
+.plans-loading { text-align: center; color: #6b7280; padding: 32px 0; }
+.plans-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+.plan-card {
+  border: 1px solid #e5e7eb; border-radius: 16px; background: #fff; padding: 24px; display: flex; flex-direction: column; gap: 12px;
+  &--pro { border-color: #c4b5fd; box-shadow: 0 8px 28px rgba(124, 58, 237, 0.12); }
+}
+.plan-kicker { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #6b7280; &--pro { color: #7c3aed; } }
+.plan-offer {
+  align-self: flex-start; background: #fef3c7; color: #92400e; font-weight: 700; font-size: 0.8rem; padding: 4px 10px; border-radius: 999px;
+  span + span { margin-left: 6px; }
+}
+.plan-price {
+  display: flex; align-items: baseline; gap: 6px;
+  strong { font-size: 2rem; font-weight: 800; }
+  span { color: #6b7280; }
+  s { color: #9ca3af; }
+}
+.plan-features {
+  list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; font-size: 0.92rem;
+  i { color: #16a34a; margin-right: 8px; }
+  .off { color: #9ca3af; i { color: #d1d5db; } }
+}
+.plan-limits {
+  margin: 0; border-top: 1px solid #f1f1f4; padding-top: 10px; display: grid; gap: 6px; font-size: 0.88rem;
+  div { display: flex; justify-content: space-between; gap: 12px; }
+  dt { font-weight: 400; color: #4b5563; }
+  dd { margin: 0; font-weight: 700; }
+}
+.plan-btn {
+  margin-top: auto; display: block; text-align: center; padding: 11px 16px; border-radius: 10px; background: #7c3aed; color: #fff; font-weight: 700; text-decoration: none;
+  &:hover { background: #6d28d9; color: #fff; }
+  &--outline { background: #fff; color: #7c3aed; border: 1.5px solid #7c3aed; &:hover { background: #f5f3ff; color: #6d28d9; } }
+}
+.plan-terms { font-size: 0.78rem; color: #6b7280; margin: 0; }
+@media (max-width: 576px) {
+  .plans-hero h1 { font-size: 1.5rem; }
+  .plans-roles button { padding: 8px 12px; }
+}
+.plans-faq { margin-top: 40px; }

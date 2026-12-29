@@ -1,9 +1,29 @@
-<div class="profile-page-wrapper">
+<div class="profile-page-wrapper ipv">
 
-  <!-- Back -->
-  <a class="back-link" routerLink="/search">
-    <i class="bi bi-chevron-left"></i> Back to search
-  </a>
+  <div class="ipv-topbar">
+    <a class="back-link ipv-back" routerLink="/search">
+      <i class="bi bi-arrow-left"></i> Back to search
+    </a>
+
+    <!-- Viewer plan status: a slim strip about the viewer's own plan -->
+    <div class="ipv-plan ipv-plan--pro" *ngIf="isProViewer">
+      <i class="bi bi-award" aria-hidden="true"></i>
+      <strong>Pro Plan Active</strong>
+      <span>· Contact details unlock after invite acceptance in your campaign flow.</span>
+    </div>
+    <div class="ipv-plan" *ngIf="isFreeViewer">
+      <i class="bi bi-lock" aria-hidden="true"></i>
+      <strong>Free Plan</strong>
+      <span>· Contact details are shown only after invite acceptance and unlock in campaigns.</span>
+      <a *ngIf="isBrandViewer" routerLink="/campaigns" class="ipv-plan__btn">Start Campaign</a>
+    </div>
+    <div class="ipv-plan" *ngIf="isGuestViewer">
+      <i class="bi bi-person" aria-hidden="true"></i>
+      <strong>Guest View</strong>
+      <span>· Sign in to see rates, social links and campaign actions.</span>
+      <a routerLink="/login" class="ipv-plan__btn">Log in</a>
+    </div>
+  </div>
 
   <!-- Loading / Error -->
   <div *ngIf="loading" class="text-center py-5">
@@ -12,19 +32,23 @@
   </div>
   <div *ngIf="error" class="text-center py-5 text-danger">{{ error }}</div>
 
-  <!-- Main grid -->
-  <div *ngIf="!loading && !error && influencer" class="profile-grid">
+  <div *ngIf="!loading && !error && influencer" class="ipv-grid">
 
-    <!-- ===== LEFT COLUMN ===== -->
-    <div class="left-col">
-
-      <!-- Profile card -->
-      <div class="profile-card">
+    <!-- ===== PROFILE (left) ===== -->
+    <aside class="ipv-side">
+      <div class="profile-card ipv-profile">
         <div class="profile-photo-wrap">
-          <img [src]="displayImage" (error)="onImgError($event)" alt="Profile photo" class="profile-photo" />
+          <img [src]="displayImage" [attr.srcset]="getProfileSrcSet()" sizes="110px" (error)="onImgError($event)" alt="Profile photo" class="profile-photo" width="110" height="110" loading="eager" fetchpriority="high" decoding="sync" />
           <span class="pro-badge" *ngIf="influencer.isPremium">PRO</span>
         </div>
-        <h2 class="profile-name">{{ influencer.name }}</h2>
+        <h1 class="profile-name ipv-name">{{ influencer.name }}</h1>
+        <p class="ipv-username" *ngIf="influencer.username">&#64;{{ influencer.username }}</p>
+        <div class="ipv-badges">
+          <span class="verified-badge" *ngIf="isTrendstarzVerified" title="Verified"><i class="bi bi-patch-check-fill"></i> Verified</span>
+          <ng-container *ngIf="influencer.professionalStatus">
+            <span class="creator-type-badge" *ngFor="let type of visibleCreatorTypes">{{ type }}</span>
+          </ng-container>
+        </div>
         <div class="profile-tags" *ngIf="displayTags.length">
           <span
             *ngFor="let tag of displayTags"
@@ -33,338 +57,208 @@
             {{ tag }}
           </span>
         </div>
-        <p class="profile-categories" *ngIf="influencer.categories?.length">
-          <ng-container *ngFor="let cat of influencer.categories; let last = last">
-            <span>{{ cat }}</span><span *ngIf="!last" class="cat-sep"> · </span>
-          </ng-container>
-        </p>
         <p class="profile-location" *ngIf="influencer.location?.state">
           <i class="bi bi-geo-alt"></i>
           <ng-container *ngIf="influencer.location.district">{{ influencer.location.district }}, </ng-container>{{ influencer.location.state }}, India
         </p>
 
-        <div class="profile-actions">
-          <a class="btn-follow" *ngIf="isLoggedIn" [href]="getMainSocialLink()" target="_blank" rel="noopener noreferrer">Follow</a>
-          <!-- <button type="button" class="btn-contact" *ngIf="isLoggedIn" (click)="onContactClick()">Contact</button> -->
+        <div class="detail-locked ipv-locked" *ngIf="isLoggedIn && !canOpenSocialProfiles">
+          <i class="bi bi-lock-fill"></i> Upgrade to Premium to open creator social profiles and send campaign invites.
         </div>
 
-        <!-- Stats row -->
-        <div class="stats-row">
-          <!-- <div class="stat-item">
-            <span class="stat-val">{{ formatFollowers(getTotalFollowers()) }}</span>
-            <span class="stat-lbl">FOLLOWERS / SUBS</span>
-          </div> -->
-          <div class="stat-item">
-            <span class="stat-val">{{ getPrimaryTier() || '—' }}</span>
-            <span class="stat-lbl">TIER</span>
+        <div class="ipv-stats">
+          <div class="ipv-stat">
+            <span class="ipv-stat__lbl">Platforms</span>
+            <span class="ipv-stat__val">{{ influencer.socialMedia?.length || 0 }}</span>
           </div>
-          <div class="stat-item">
-            <span class="stat-val">{{ influencer.socialMedia?.length || 0 }}</span>
-            <span class="stat-lbl">PLATFORMS</span>
-          </div>
-          <div class="stat-item">
-            <span class="stat-val" [class.stat-val--price]="isProViewer && influencer.promotionalPrice">
+          <div class="ipv-stat">
+            <span class="ipv-stat__lbl" title="Automatically calculated from content rates">Starting price</span>
+            <span class="ipv-stat__val" [class.ipv-stat__val--price]="isProViewer && influencer.promotionalPrice">
               {{ isProViewer && influencer.promotionalPrice ? '₹' + influencer.promotionalPrice : '—' }}
             </span>
-            <span class="stat-lbl">AD PRICE</span>
           </div>
         </div>
+        <p class="ipv-caption" *ngIf="isProViewer && influencer.promotionalPrice">Advertising price auto-calculated from content rates.</p>
+        <p class="ipv-caption" *ngIf="!isProViewer"><i class="bi bi-lock-fill"></i> Upgrade to view rates and the starting price.</p>
+
+        <section class="ipv-section" *ngIf="influencer.categories?.length">
+          <h2 class="ipv-section__label">Categories</h2>
+          <div class="chip-list">
+            <span *ngFor="let cat of influencer.categories" class="chip chip--accent">{{ cat }}</span>
+          </div>
+        </section>
+
+        <section class="ipv-section" *ngIf="influencer.bio || influencer.categories?.length">
+          <h2 class="ipv-section__label">About</h2>
+          <p class="about-text" *ngIf="influencer.bio">{{ influencer.bio }}</p>
+          <p class="about-text" *ngIf="!influencer.bio && influencer.categories?.length">
+            {{ influencer.name }} is a {{ influencer.categories.join(', ') }} creator<span *ngIf="influencer.location?.state"> based in {{ influencer.location.state }}</span>.
+            <span *ngIf="getTotalFollowers() > 0">
+              With {{ formatFollowers(getTotalFollowers()) }} combined followers across
+              {{ influencer.socialMedia?.length || 0 }} platform{{ influencer.socialMedia?.length === 1 ? '' : 's' }},
+              {{ influencer.name?.split(' ')[0] || 'they' }} creates engaging content helping audiences.
+            </span>
+          </p>
+        </section>
+
+        <section class="ipv-section" *ngIf="paidRecord || influencer.languages?.length || influencer.website || influencer.gender">
+          <h2 class="ipv-section__label">Details</h2>
+          <dl class="ipv-details">
+            <ng-container *ngIf="paidRecord">
+              <dt>Paid campaigns</dt>
+              <dd>{{ paidRecord.completed }} completed · {{ paidRecord.missed }} missed
+                <small>On TrendStarz. Excused or disputed closures are not counted.</small></dd>
+            </ng-container>
+            <ng-container *ngIf="influencer.languages?.length">
+              <dt>Languages</dt>
+              <dd>{{ influencer.languages.join(', ') }}</dd>
+            </ng-container>
+            <ng-container *ngIf="influencer.website">
+              <dt>Website</dt>
+              <dd><a [href]="influencer.website" target="_blank" rel="noopener noreferrer">{{ stripProtocol(influencer.website) }}</a></dd>
+            </ng-container>
+            <ng-container *ngIf="influencer.gender">
+              <dt>Gender</dt>
+              <dd>{{ influencer.gender }}</dd>
+            </ng-container>
+          </dl>
+        </section>
+
+        @defer (on idle) {
+          <section class="ipv-section" *ngIf="galleryImages.length">
+            <h2 class="ipv-section__label">Profile images</h2>
+            <div class="ipv-gallery">
+              <img
+                *ngFor="let imageUrl of galleryImages; let i = index"
+                [src]="imageUrl"
+                (click)="openGalleryModal(i)"
+                (error)="onImgError($event)"
+                [attr.srcset]="getGallerySrcSet(imageUrl)"
+                sizes="120px"
+                alt="Influencer profile"
+                class="profile-gallery-image"
+                width="360"
+                height="360"
+                loading="lazy"
+                fetchpriority="low"
+                decoding="async"
+              />
+            </div>
+          </section>
+        } @placeholder {
+          <section class="ipv-section" *ngIf="galleryImages.length">
+            <h2 class="ipv-section__label">Profile images</h2>
+            <p class="about-text text-muted mb-0">Loading images...</p>
+          </section>
+        }
       </div>
+    </aside>
 
-      <!-- Details card -->
-      <div class="details-card">
-        <h6 class="section-label">DETAILS</h6>
-        <div class="detail-list">
+    <!-- ===== SCORE, PLATFORMS, REVIEWS (right) ===== -->
+    <div class="ipv-main">
 
-          <div class="detail-row" *ngIf="influencer.username">
-            <span class="detail-key">Username</span>
-            <span class="detail-val">@{{ influencer.username }}</span>
-          </div>
+      <app-profile-trendscore [userId]="influencer?._id" (loaded)="onScoreLoaded($event)"></app-profile-trendscore>
 
-          <div class="detail-row">
-            <span class="detail-key">Advertising price</span>
-            <span class="detail-val detail-val--price" *ngIf="isProViewer && influencer.promotionalPrice">
-              ₹{{ influencer.promotionalPrice }}
-            </span>
-            <span class="detail-locked" *ngIf="!isProViewer">
-              <i class="bi bi-lock-fill"></i> Upgrade to view
-            </span>
-            <span class="detail-val" *ngIf="isProViewer && !influencer.promotionalPrice">—</span>
-          </div>
+      @defer (on idle) {
+        <app-profile-social-platforms
+          title="Social Platforms & Pricing"
+          variant="cards"
+          [platforms]="influencer.socialMedia || []"
+          [sources]="scoreSources"
+          [locked]="!isProViewer || !!influencer.socialMediaRestricted"
+          lockedMessage="Upgrade to Premium to open creator social profiles and send campaign invites."
+          [canOpen]="isProViewer && canOpenSocialProfiles"
+          [isProViewer]="isProViewer"
+          [showEngagement]="true"
+          [showContentTypes]="true"
+          (platformClick)="onPlatformClick($event)"
+          [reportProfileType]="isLoggedIn ? 'Influencer' : null"
+          [reportProfileId]="isLoggedIn ? influencer?._id : null"
+          [linkStatus]="socialLinkStatus"
+        ></app-profile-social-platforms>
+      }
 
-          <div class="detail-row" *ngIf="influencer.languages?.length">
-            <span class="detail-key">Languages</span>
-            <div class="chip-list">
-              <span *ngFor="let lang of influencer.languages" class="chip chip--gray">{{ lang }}</span>
+      <app-collaboration-availability-view
+        [availability]="influencer.collaborationAvailability">
+      </app-collaboration-availability-view>
+
+        <!-- Contact Info (logged-in users only) -->
+        <div id="influencer-contact-info" class="contact-info-card" *ngIf="isLoggedIn && showContactInfo">
+          <h6 class="section-label">Contact Info</h6>
+
+          <!-- WhatsApp -->
+          <div class="contact-row">
+            <span class="contact-icon-wrap ci--whatsapp"><i class="bi bi-whatsapp"></i></span>
+            <div class="contact-content">
+              <span class="contact-field-lbl">WhatsApp</span>
+              <span class="contact-field-val" *ngIf="canViewContactDetails && influencer.phoneNumber">+91 {{ influencer.phoneNumber }}</span>
+              <span class="contact-field-blur" *ngIf="!canViewContactDetails || !influencer.phoneNumber">••••••••••</span>
             </div>
           </div>
 
-          <div class="detail-row" *ngIf="influencer.categories?.length">
-            <span class="detail-key">Categories</span>
-            <div class="chip-list">
-              <span *ngFor="let cat of influencer.categories" class="chip chip--accent">{{ cat }}</span>
+          <!-- Email -->
+          <div class="contact-row">
+            <span class="contact-icon-wrap ci--email"><i class="bi bi-envelope"></i></span>
+            <div class="contact-content">
+              <span class="contact-field-lbl">Email</span>
+              <span class="contact-field-val contact-field-val--with-status" *ngIf="canViewContactDetails && influencer.email">
+                {{ influencer.email }}
+                <i class="bi bi-patch-check-fill contact-verified" *ngIf="isEmailVerified" title="Email verified"></i>
+              </span>
+              <span class="contact-field-blur" *ngIf="!canViewContactDetails || !influencer.email">••••••••••</span>
             </div>
           </div>
 
-          <div class="detail-row" *ngIf="influencer.website">
-            <span class="detail-key">Website</span>
-            <a class="detail-val" [href]="influencer.website" target="_blank" rel="noopener">
-              {{ stripProtocol(influencer.website) }}
-            </a>
-          </div>
-
-          <div class="detail-row" *ngIf="influencer.gender">
-            <span class="detail-key">Gender</span>
-            <span class="detail-val">{{ influencer.gender }}</span>
-          </div>
-
-        </div>
-      </div>
-
-    </div>
-
-    <!-- ===== CENTER COLUMN ===== -->
-    <div class="center-col">
-
-      <!-- About -->
-      <div class="info-card">
-        <h5 class="section-label">ABOUT</h5>
-        <p class="about-text" *ngIf="influencer.bio">{{ influencer.bio }}</p>
-        <p class="about-text" *ngIf="!influencer.bio && influencer.categories?.length">
-          {{ influencer.name }} is a {{ influencer.categories.join(', ') }} creator
-          <span *ngIf="influencer.location?.state"> based in {{ influencer.location.state }}</span>.
-          <span *ngIf="getTotalFollowers() > 0">
-            With {{ formatFollowers(getTotalFollowers()) }} followers across
-            {{ influencer.socialMedia?.length || 0 }} platform{{ influencer.socialMedia?.length === 1 ? '' : 's' }},
-            {{ influencer.name?.split(' ')[0] || 'they' }} creates engaging content helping audiences.
-          </span>
-        </p>
-      </div>
-
-      <div class="info-card" *ngIf="galleryImages.length">
-        <h5 class="section-label">PROFILE IMAGES</h5>
-        <div class="profile-gallery-grid">
-          <img
-            *ngFor="let imageUrl of galleryImages"
-            [src]="imageUrl"
-            (error)="onImgError($event)"
-            alt="Influencer profile"
-            class="profile-gallery-image"
-          />
-        </div>
-      </div>
-
-      <!-- Social Platforms & Pricing -->
-      <div class="info-card" *ngIf="influencer.socialMedia?.length">
-        <div class="pricing-card-header">
-          <h5 class="section-label mb-0">SOCIAL PLATFORMS & PRICING</h5>
-          <span class="per-type-label">per<br>content<br>type</span>
-        </div>
-
-        <div *ngFor="let sm of influencer.socialMedia; let last = last"
-             class="platform-section"
-             [class.platform-section--last]="last">
-
-          <!-- Platform header row -->
-          <div class="platform-header-row">
-            <span class="platform-icon-circle">
-              <i [class]="getSocialIcon(sm)"></i>
-            </span>
-            <span class="eng-badge" *ngIf="sm.engagementRate && isProViewer">
-              {{ sm.engagementRate }}%<br><small>eng.</small>
-            </span>
-            <div class="platform-followers-block">
-              <strong>{{ sm.tier || '—' }}</strong>
-              <span>tier</span>
+          <!-- Phone -->
+          <div class="contact-row">
+            <span class="contact-icon-wrap ci--phone"><i class="bi bi-telephone"></i></span>
+            <div class="contact-content">
+              <span class="contact-field-lbl">Phone / Call</span>
+              <span class="contact-field-val contact-field-val--with-status" *ngIf="canViewContactDetails && influencer.phoneNumber">
+                +91 {{ influencer.phoneNumber }}
+                <i class="bi bi-patch-check-fill contact-verified" *ngIf="isPhoneVerified" title="Mobile verified"></i>
+              </span>
+              <span class="contact-field-blur" *ngIf="!canViewContactDetails || !influencer.phoneNumber">••••••••••</span>
             </div>
           </div>
 
-          <!-- Handle (clickable) -->
-          <div class="platform-handle-row" *ngIf="sm.handle">
-            <a *ngIf="getSocialUrl(sm); else handleText"
-               [href]="getSocialUrl(sm)"
-               target="_blank"
-               rel="noopener noreferrer"
-               class="platform-handle-link">
-              <i class="bi bi-box-arrow-up-right"></i> &#64;{{ sm.handle }}
-            </a>
-            <ng-template #handleText>
-              <span class="platform-handle-text">&#64;{{ sm.handle }}</span>
-            </ng-template>
-          </div>
-
-          <!-- Content type rows -->
-          <ng-container *ngIf="sm.contentTypes?.length">
-            <div class="content-rates-label">Content &amp; Starting Rates</div>
-            <div *ngFor="let ct of sm.contentTypes" class="ct-row">
-              <span class="ct-name">{{ ct.name }}</span>
-              <span class="ct-price" *ngIf="isProViewer">₹{{ ct.price }}</span>
-              <span class="ct-locked" *ngIf="!isProViewer">
-                <i class="bi bi-lock-fill"></i> Pro only
+          <!-- Website -->
+          <div class="contact-row">
+            <span class="contact-icon-wrap ci--website"><i class="bi bi-globe2"></i></span>
+            <div class="contact-content">
+              <span class="contact-field-lbl">Website</span>
+              <a class="contact-field-val" *ngIf="canViewContactDetails && influencer.website"
+                [href]="influencer.website" target="_blank" rel="noopener noreferrer">
+                {{ stripProtocol(influencer.website) }}
+              </a>
+              <span class="contact-field-upgrade" *ngIf="!canViewContactDetails || !influencer.website">
+                <i class="bi bi-lock-fill"></i> Campaign required to view. Need help? Contact admin: support@trendstarz.in
               </span>
             </div>
-            <!-- Total package -->
-            <div class="ct-row ct-row--total">
-              <strong class="ct-name">Total package</strong>
-              <strong class="ct-price ct-price--total" *ngIf="isProViewer">₹{{ getSmTotal(sm) }}</strong>
-              <span class="ct-locked" *ngIf="!isProViewer">
-                <i class="bi bi-lock-fill"></i> Pro only
-              </span>
-            </div>
-          </ng-container>
-
-        </div>
-      </div>
-
-    </div>
-
-    <!-- ===== RIGHT COLUMN ===== -->
-    <div class="right-col">
-
-      <!-- Viewer plan status -->
-      <div class="plan-status-card" *ngIf="isProViewer">
-        <div class="plan-status-card__row">
-          <span style="font-size:1.3em;">🌟</span>
-          <div>
-            <strong>Pro Plan Active</strong>
-            <div><small>Contact details are visible after invite acceptance and contact unlock in your campaign flow.</small></div>
-          </div>
-        </div>
-      </div>
-      <div class="plan-status-card plan-status-card--free" *ngIf="isFreeViewer">
-        <div class="plan-status-card__row">
-          <span style="font-size:1.3em;">🔒</span>
-          <div>
-            <strong>Free Plan</strong>
-            <div><small>Contact details are shown only after invite acceptance and unlock in campaigns.</small></div>
-          </div>
-        </div>
-        <a *ngIf="isBrandViewer" routerLink="/campaigns" class="plan-status-card__btn">Start Campaign</a>
-      </div>
-
-      <div class="plan-status-card plan-status-card--free" *ngIf="isGuestViewer">
-        <div class="plan-status-card__row">
-          <span style="font-size:1.3em;">👋</span>
-          <div>
-            <strong>Guest View</strong>
-            <div><small>Sign in to access more profile details and campaign actions.</small></div>
-          </div>
-        </div>
-        <a routerLink="/login" class="plan-status-card__btn">Login to Continue</a>
-      </div>
-
-      <!-- Contact Info (logged-in users only) -->
-      <div id="influencer-contact-info" class="contact-info-card" *ngIf="isLoggedIn && showContactInfo">
-        <h6 class="section-label">Contact Info</h6>
-
-        <!-- WhatsApp -->
-        <div class="contact-row">
-          <span class="contact-icon-wrap ci--whatsapp"><i class="bi bi-whatsapp"></i></span>
-          <div class="contact-content">
-            <span class="contact-field-lbl">WhatsApp</span>
-            <span class="contact-field-val" *ngIf="canViewContactDetails && influencer.phoneNumber">+91 {{ influencer.phoneNumber }}</span>
-            <span class="contact-field-blur" *ngIf="!canViewContactDetails || !influencer.phoneNumber">••••••••••</span>
           </div>
         </div>
 
-        <!-- Email -->
-        <div class="contact-row">
-          <span class="contact-icon-wrap ci--email"><i class="bi bi-envelope"></i></span>
-          <div class="contact-content">
-            <span class="contact-field-lbl">Email</span>
-            <span class="contact-field-val" *ngIf="canViewContactDetails && influencer.email">{{ influencer.email }}</span>
-            <span class="contact-field-blur" *ngIf="!canViewContactDetails || !influencer.email">••••••••••</span>
+
+      <!-- Premium Insights: hidden until it has real data (it showed "—" and repeated the platform count). -->
+
+      <!-- Reviews -->
+      @defer (on idle) {
+        <section class="ipv-reviews" *ngIf="influencer">
+          <div class="write-review-cta" *ngIf="isBrandViewer && isProViewer && completedInviteId">
+            <button class="btn-write-review" (click)="showWriteReview = true">
+              <i class="bi bi-pencil-square"></i> Write a Review
+            </button>
           </div>
-        </div>
-
-        <!-- Phone -->
-        <div class="contact-row">
-          <span class="contact-icon-wrap ci--phone"><i class="bi bi-telephone"></i></span>
-          <div class="contact-content">
-            <span class="contact-field-lbl">Phone / Call</span>
-            <span class="contact-field-val" *ngIf="canViewContactDetails && influencer.phoneNumber">+91 {{ influencer.phoneNumber }}</span>
-            <span class="contact-field-blur" *ngIf="!canViewContactDetails || !influencer.phoneNumber">••••••••••</span>
+          <div class="write-review-upgrade" *ngIf="isBrandViewer && !isProViewer">
+            <i class="bi bi-lock-fill"></i>
+            Upgrade to <strong>Pro</strong> to write reviews for influencers.
           </div>
-        </div>
-
-        <!-- Website -->
-        <div class="contact-row">
-          <span class="contact-icon-wrap ci--website"><i class="bi bi-globe2"></i></span>
-          <div class="contact-content">
-            <span class="contact-field-lbl">Website</span>
-            <a class="contact-field-val" *ngIf="canViewContactDetails && influencer.website"
-               [href]="influencer.website" target="_blank" rel="noopener">
-              {{ stripProtocol(influencer.website) }}
-            </a>
-            <span class="contact-field-upgrade" *ngIf="!canViewContactDetails || !influencer.website">
-              <i class="bi bi-lock-fill"></i> Campaign required to view. Need help? Contact admin: support@trendstarz.in
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Premium Insights -->
-      <div class="insights-card">
-        <div class="insights-badge-wrap">
-          <span class="insights-badge"><i class="bi bi-star-fill"></i> Premium insights</span>
-        </div>
-
-        <!-- Free viewer: teaser -->
-        <ng-container *ngIf="!isProViewer">
-          <p class="insights-tease">Unlock detailed engagement audience demographics, and keywords.</p>
-          <div class="insights-blur-row"></div>
-          <div class="insights-blur-row short"></div>
-          <div class="insights-blur-row"></div>
-          <div class="insights-blur-row short"></div>
-        </ng-container>
-
-        <!-- Pro viewer: real data -->
-        <ng-container *ngIf="isProViewer">
-          <div class="insights-stats-row">
-            <div class="insight-stat">
-              <span class="insight-stat-val">{{ getAvgEngagement() }}</span>
-              <span class="insight-stat-lbl">Avg engagement</span>
-            </div>
-            <div class="insight-stat" *ngIf="influencer.socialMedia?.length">
-              <span class="insight-stat-val">{{ influencer.socialMedia.length }}</span>
-              <span class="insight-stat-lbl">Platforms</span>
-            </div>
-          </div>
-          <div class="insight-detail-row" *ngIf="primaryAgeRange">
-            <span class="insight-key">Primary age</span>
-            <span class="insight-val">{{ primaryAgeRange }}</span>
-          </div>
-          <div class="insight-detail-row" *ngIf="influencer.categories?.length">
-            <span class="insight-key">Top keywords</span>
-            <div class="kw-chips">
-              <span *ngFor="let cat of influencer.categories" class="kw-chip">{{ cat | lowercase }}</span>
-            </div>
-          </div>
-        </ng-container>
-
-        <span class="powered-by">Powered by TrendStarZ Engine</span>
-      </div>
-
-    </div>
-
-    <!-- Reviews Section -->
-    <div class="reviews-wrapper" *ngIf="influencer">
-      <!-- Brand (premium) write review button -->
-      <div class="write-review-cta" *ngIf="isBrandViewer && isProViewer && completedInviteId">
-        <button class="btn-write-review" (click)="showWriteReview = true">
-          <i class="bi bi-pencil-square"></i> Write a Review
-        </button>
-      </div>
-      <div class="write-review-upgrade" *ngIf="isBrandViewer && !isProViewer">
-        <i class="bi bi-lock-fill"></i>
-        Upgrade to <strong>Pro</strong> to write reviews for influencers.
-      </div>
-
-      <!-- Review list (shown to premium influencers and premium brands) -->
-      <app-review-list
-        [targetId]="influencer._id"
-        [canRead]="isProViewer"
-      ></app-review-list>
+          <app-review-list
+            [targetId]="influencer._id"
+            [canRead]="isProViewer || isOwnProfile"
+          ></app-review-list>
+        </section>
+      }
     </div>
 
     <!-- Write review modal -->
@@ -378,3 +272,13 @@
 
   </div>
 </div>
+
+<app-image-gallery-modal
+  [open]="galleryModalOpen"
+  title="Profile Images"
+  [images]="galleryImages"
+  [(selectedIndex)]="galleryModalIndex"
+  imageAlt="Selected profile image"
+  thumbnailAlt="Profile thumbnail"
+  (closed)="closeGalleryModal()"
+></app-image-gallery-modal>
